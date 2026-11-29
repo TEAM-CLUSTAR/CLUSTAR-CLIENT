@@ -2,6 +2,7 @@ export { default as Button } from './button/button';
 export { default as Checkbox } from './checkbox/checkbox';
 export { default as File } from './file/file';
 export { default as FloatingButton } from './floating-button/floating-button';
+export { default as IconButton } from './icon-button/icon-button';
 export { default as ImageContainer } from './image-container/image-container';
 export { default as Modal } from './modal/modal';
 export { default as Tag } from './tag/tag';
