@@ -43,7 +43,7 @@ const MemoSearchListItem = ({ memo, onClickMemo }: MemoSearchListItemProps) => {
             <div className={styles.tagList}>
               {visibleTags.map((tag) => (
                 <Tag
-                  key={tag.tagId}
+                  key={tag.tagId ?? tag.name}
                   size="sm"
                   color={tag.color}
                   text={tag.name}

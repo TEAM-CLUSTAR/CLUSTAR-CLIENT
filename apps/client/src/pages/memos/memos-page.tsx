@@ -62,13 +62,6 @@ const MemosPage = () => {
     navigate(`${PATH.MEMOS}/${memoId}`, { state: { title } });
   };
 
-  const handleSelectTag = (memoId: number) => {
-    const title = memosList?.find((memo) => memo.memoId === memoId)?.title;
-    navigate(`${PATH.MEMOS}/${memoId}`, {
-      state: { title, openTagPopover: true },
-    });
-  };
-
   const loadMoreRef = useInfiniteScroll({
     hasNextPage,
     isFetchingNextPage,
@@ -121,7 +114,6 @@ const MemosPage = () => {
             selectedMemoIds={selectedMemos.map((memo) => memo.memoId)}
             isDraggable={isAiPanelOpen}
             onClickCard={handleClickCard}
-            onSelectTag={handleSelectTag}
           />
           <div ref={loadMoreRef} />
         </>

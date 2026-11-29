@@ -1,3 +1,5 @@
+import { TagNode } from '@shared/apis/tag/type';
+
 export type ImageType =
   | {
       status: 'saved';
@@ -30,20 +32,13 @@ export type FileType =
       fileSize: string;
     };
 
-export type TagType = {
-  tagId: number;
-  name: string;
-  color: string;
-  parentId: number | null;
-};
-
 export type MemoType = {
   memoId: number | null;
   title: string;
   content: string;
   images: ImageType[];
   files: FileType[];
-  tagList: TagType[];
+  tagList: TagNode[];
   createdAt: string;
   updatedAt: string;
   isAiGenerated: boolean;

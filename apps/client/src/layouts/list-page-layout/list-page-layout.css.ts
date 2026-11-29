@@ -1,10 +1,10 @@
 import { style } from '@vanilla-extract/css';
 
+import { spacing } from '@cds/token/v2';
 import { themeVars } from '@cds/ui';
 
 const HEADER_CONTAINER = 'header';
-const HEADER_MAX_WIDTH = '1180px';
-const HEADER_MIN_WIDTH = '800px';
+const LIST_MIN_WIDTH = '816px';
 
 export const container = style({
   width: '100%',
@@ -15,7 +15,7 @@ export const container = style({
 
 export const headerSection = style({
   width: '100%',
-  paddingInline: '4rem',
+  paddingInline: spacing[24],
   flexShrink: 0,
   containerType: 'inline-size',
   containerName: HEADER_CONTAINER,
@@ -25,16 +25,16 @@ export const headerSection = style({
 
 export const headerContainer = style({
   width: '100%',
-  minWidth: HEADER_MIN_WIDTH,
-  maxWidth: HEADER_MIN_WIDTH,
+  minWidth: '540px',
+  maxWidth: '732px',
   marginInline: 'auto',
   position: 'sticky',
   top: 0,
   backgroundColor: themeVars.color.grey50,
 
   '@container': {
-    [`${HEADER_CONTAINER} (min-width: 1060px)`]: {
-      maxWidth: HEADER_MAX_WIDTH,
+    [`${HEADER_CONTAINER} (min-width: ${LIST_MIN_WIDTH})`]: {
+      maxWidth: '1104px',
     },
   },
 });
