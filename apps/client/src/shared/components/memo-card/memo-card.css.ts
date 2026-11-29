@@ -134,10 +134,6 @@ export const count = style({
   gap: spacing[4],
 });
 
-export const date = recipe({
-  variants: {
-    isTrash: {
-      true: { color: color.text.danger },
-    },
-  },
+export const remainingDays = style({
+  color: color.text.danger,
 });

@@ -14,7 +14,7 @@ type MemoCardData = {
   title: string;
   content: string;
   updatedAt: string;
-  deletedAt?: string;
+  remainingDays?: number | null;
   tagList: components['schemas']['TagResponse'][];
   fileCount: number;
   imageCount: number;
@@ -36,7 +36,6 @@ const MemoCard = ({
   onPermanentDelete,
   ...props
 }: MemoCardProps) => {
-  const date = memo.deletedAt ?? memo.updatedAt;
   const { containerRef, measureRef, visibleTags, hiddenTags } = useVisibleTags(
     memo.tagList,
   );
@@ -121,9 +120,13 @@ const MemoCard = ({
             <span>{memo.imageCount}</span>
           </div>
         </div>
-        <time className={styles.date({ isTrash: !!onRestore })}>
-          {formatMonthDayOrFullDate(date)}
-        </time>
+        {memo.remainingDays != null ? (
+          <span className={styles.remainingDays}>
+            {memo.remainingDays}일 후 삭제
+          </span>
+        ) : (
+          <time>{formatMonthDayOrFullDate(memo.updatedAt)}</time>
+        )}
       </div>
     </article>
   );
