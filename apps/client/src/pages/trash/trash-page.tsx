@@ -89,15 +89,9 @@ const TrashPage = () => {
             {memos.map((memo) => (
               <MemoCard
                 key={memo.memoId}
-                memoId={memo.memoId}
-                title={memo.title}
-                content={memo.content}
-                updatedAt={memo.updatedAt}
-                tagList={memo.tagList}
-                fileCount={memo.fileCount}
-                imageCount={memo.imageCount}
-                isAiGenerated={memo.isAiGenerated}
-                isNew={false}
+                memo={memo}
+                onRestore={() => {}}
+                onPermanentDelete={() => {}}
               />
             ))}
           </MemoCardGrid>

@@ -1,140 +1,143 @@
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 
-import { themeVars } from '@cds/ui';
-
-const baseStyle = {
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'space-between',
-  gap: '1.8rem',
-
-  padding: '2.4rem',
-  minWidth: '34rem',
-  maxWidth: '100%',
-  height: '22rem',
-  borderRadius: '12px',
-  backgroundColor: themeVars.color.white,
-  border: `1px solid ${themeVars.color.grey200}`,
-  boxShadow: '0 0 24px 0 rgba(0, 0, 0, 0.03)',
-
-  ':hover': {
-    backgroundColor: themeVars.color.grey100,
-    cursor: 'pointer',
-  },
-} as const;
-
-const selectedStyle = {
-  border: `1.5px solid ${themeVars.color.grey400}`,
-  backgroundColor: themeVars.color.grey100,
-} as const;
-
-const draggingStyle = {
-  border: `1.5px solid ${themeVars.color.blue400}`,
-  backgroundColor: themeVars.color.blue50,
-  cursor: 'grabbing',
-  selectors: {
-    '&:hover': {
-      border: `1.5px solid ${themeVars.color.blue400}`,
-      backgroundColor: themeVars.color.blue50,
-    },
-  },
-} as const;
-
-const isNewSelectedStyle = {
-  border: `1px solid ${themeVars.color.grey400}`,
-  background: themeVars.color.grey100,
-} as const;
-
-const isNewStyle = {
-  border: '1px solid transparent',
-  background: `
-    ${themeVars.color.gradient03} padding-box,
-    ${themeVars.color.gradient01} border-box
-  `,
-  selectors: {
-    '&:hover': {
-      background: 'none',
-      backgroundColor: `${themeVars.color.blue50}`,
-      border: `1px solid ${themeVars.color.blue400}`,
-    },
-  },
-} as const;
+import { color, radius, shadow, spacing, typography } from '@cds/token/v2';
 
 export const cardContainer = recipe({
-  base: baseStyle,
-  variants: {
-    isSelected: { true: selectedStyle, false: {} },
-    isDragging: { true: draggingStyle, false: {} },
-    isNew: { true: isNewStyle, false: {} },
-  },
-  compoundVariants: [
-    {
-      variants: { isNew: true, isSelected: true },
-      style: isNewSelectedStyle,
+  base: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing[12],
+    padding: `${spacing[16]} ${spacing[20]}`,
+    minWidth: 0,
+    borderRadius: radius.lg,
+    border: `1px solid ${color.border.subtle}`,
+    backgroundColor: color.bg.canvas,
+    cursor: 'pointer',
+
+    ':hover': {
+      borderColor: color.border.default,
+      boxShadow: shadow.hover,
     },
-  ],
+  },
+  variants: {
+    isSelected: {
+      true: {
+        selectors: {
+          '&, &:hover': {
+            border: `1.5px solid ${color.border.focus}`,
+            boxShadow: 'none',
+          },
+        },
+      },
+    },
+    isDragging: {
+      true: {
+        selectors: {
+          '&, &:hover': {
+            border: `1.5px solid ${color.border.brand}`,
+            boxShadow: shadow.drag,
+          },
+        },
+      },
+    },
+  },
 });
 
-export const mainInfoContainer = style({
+export const top = style({
   display: 'flex',
-  flexDirection: 'column',
-  gap: '2.2rem',
+  alignItems: 'center',
+  gap: spacing[8],
+  height: '2rem',
 });
 
 export const tagContainer = style({
+  position: 'relative',
   display: 'flex',
-  gap: '0.8rem',
-  overflow: 'hidden',
+  gap: spacing[4],
+  flex: '1 1 0',
+  minWidth: 0,
 });
 
-export const tagSelectButton = style({
+export const tagMeasure = style({
+  position: 'absolute',
   display: 'flex',
-  alignItems: 'center',
-  gap: '0.2rem',
-  height: '2.4rem',
-  padding: '0 0.8rem 0 0.4rem',
-  border: `0.5px solid ${themeVars.color.grey300}`,
-  borderRadius: '4px',
+  gap: spacing[4],
+  visibility: 'hidden',
 });
 
-export const tagSelectButtonText = style({
-  ...themeVars.fontStyles.label_m_12,
-  color: themeVars.color.grey500,
+export const hiddenTagBadge = style({
+  position: 'relative',
+  display: 'flex',
 });
 
-export const contentsContainer = style({
+export const hiddenTagTooltip = style({
+  position: 'absolute',
+  top: `calc(100% + ${spacing[4]})`,
+  left: 0,
+  zIndex: 1,
+  display: 'none',
+
+  selectors: {
+    [`${hiddenTagBadge}:hover &`]: {
+      display: 'block',
+    },
+  },
+});
+
+export const actionContainer = style({
+  display: 'flex',
+  gap: spacing[2],
+});
+
+export const textContainer = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '1.1rem',
+  gap: spacing[6],
 });
 
-export const content = style({
-  ...themeVars.fontStyles.body_m_14,
-  color: themeVars.color.grey700,
-  whiteSpace: 'wrap',
+export const title = style({
+  ...typography.title_sm,
+  color: color.text.primary,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+});
+
+export const preview = style({
+  ...typography.body_md,
+  height: '4.4rem',
+  color: color.text.secondary,
   display: '-webkit-box',
   WebkitLineClamp: 2,
   WebkitBoxOrient: 'vertical',
   overflow: 'hidden',
-  textOverflow: 'ellipsis',
+  wordBreak: 'break-word',
 });
 
-export const subInfoContainer = style({
-  ...themeVars.fontStyles.body_m_14,
-  color: themeVars.color.grey500,
+export const meta = style({
+  ...typography.label_sm,
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
+  color: color.text.tertiary,
 });
 
 export const countContainer = style({
   display: 'flex',
-  gap: '0.4rem',
+  gap: spacing[12],
 });
 
 export const count = style({
   display: 'flex',
   alignItems: 'center',
-  gap: '0.2rem',
+  gap: spacing[4],
+});
+
+export const date = recipe({
+  variants: {
+    isTrash: {
+      true: { color: color.text.danger },
+    },
+  },
 });

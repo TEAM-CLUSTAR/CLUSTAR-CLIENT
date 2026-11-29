@@ -1,9 +1,7 @@
 import { DragEvent, useState } from 'react';
 import { SelectedMemoType } from '@features/ai-panel/types/ai-panel.types';
 
-import MemoCard, {
-  MemoCardInfoType,
-} from '@shared/components/memo-card/memo-card';
+import MemoCard from '@shared/components/memo-card/memo-card';
 import MemoCardGrid from '@shared/components/memo-card-grid/memo-card-grid';
 import { MEMO_DRAG_DATA_FORMAT } from '@shared/constants/memo-drag-data';
 import { components } from '@shared/types/schema';
@@ -12,24 +10,11 @@ import { cardContainer } from '@shared/components/memo-card/memo-card.css';
 
 type MemoCardResponse = components['schemas']['MemoDashboardResponse'];
 
-const getCardInfo = (memo: MemoCardResponse): MemoCardInfoType => ({
-  memoId: memo.memoId,
-  title: memo.title,
-  content: memo.content,
-  updatedAt: memo.updatedAt,
-  tagList: memo.tagList,
-  fileCount: memo.fileCount,
-  imageCount: memo.imageCount,
-  isAiGenerated: memo.isAiGenerated,
-  isNew: memo.isNew,
-});
-
 interface MemoCardListProps {
   cards: MemoCardResponse[];
   selectedMemoIds?: number[];
   isDraggable?: boolean;
   onClickCard: (memoId: number) => void;
-  onSelectTag: (memoId: number) => void;
   onDraggingChange?: (isDragging: boolean) => void;
 }
 
@@ -38,7 +23,6 @@ const MemoCardList = ({
   selectedMemoIds = [],
   isDraggable = false,
   onClickCard,
-  onSelectTag,
   onDraggingChange,
 }: MemoCardListProps) => {
   const [draggingId, setDraggingId] = useState<number | null>(null);
@@ -69,7 +53,6 @@ const MemoCardList = ({
       preview.className = cardContainer({
         isSelected: selectedMemoIds.includes(memo.memoId),
         isDragging: true,
-        isNew: memo.isNew,
       });
       mountTarget.appendChild(preview);
 
@@ -98,14 +81,13 @@ const MemoCardList = ({
       {cards.map((card) => (
         <MemoCard
           key={card.memoId}
-          {...getCardInfo(card)}
+          memo={card}
           isSelected={selectedMemoIds.includes(card.memoId)}
           isDragging={draggingId === card.memoId}
           draggable={isDraggable}
           onDragStart={handleDragStart(card)}
           onDragEnd={handleDragEnd}
           onClick={() => onClickCard(card.memoId)}
-          onSelectTag={onSelectTag}
         />
       ))}
     </MemoCardGrid>

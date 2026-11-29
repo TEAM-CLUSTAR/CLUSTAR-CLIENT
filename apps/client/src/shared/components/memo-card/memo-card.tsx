@@ -1,97 +1,133 @@
 import { ComponentProps } from 'react';
 
 import { Icon } from '@cds/icon';
-import { Tag, Title } from '@cds/ui';
+import { IconButton, Tag, Tooltip } from '@cds/ui';
 
 import { components } from '@shared/types/schema';
-import { formatDate } from '@shared/utils/format-date';
+import { formatMonthDayOrFullDate } from '@shared/utils/format-date';
+
+import { useVisibleTags } from './use-visible-tags';
 
 import * as styles from './memo-card.css';
 
-export type MemoCardInfoType = {
-  memoId: number;
+type MemoCardData = {
   title: string;
   content: string;
   updatedAt: string;
+  deletedAt?: string;
   tagList: components['schemas']['TagResponse'][];
   fileCount: number;
   imageCount: number;
   isAiGenerated: boolean;
-  isNew: boolean;
 };
 
-interface MemoCardProps
-  extends
-    Omit<ComponentProps<'article'>, 'title' | 'content'>,
-    MemoCardInfoType {
+interface MemoCardProps extends ComponentProps<'article'> {
+  memo: MemoCardData;
   isSelected?: boolean;
   isDragging?: boolean;
-  onSelectTag?: (memoId: number) => void;
+  onRestore?: () => void;
+  onPermanentDelete?: () => void;
 }
 
+// @TODO: 서버가 AI 결과물 형식을 내려주면 이 상수를 지우고 그 값으로 태그 이름 표시
+const AI_TAG = { tagId: -1, name: 'AI 결과물', color: 'grey', parentId: null };
+
 const MemoCard = ({
-  memoId,
-  title,
-  content,
-  updatedAt,
-  tagList = [],
-  fileCount = 0,
-  imageCount = 0,
-  isAiGenerated = false,
-  isNew = false,
+  memo,
   isSelected = false,
   isDragging = false,
-  onSelectTag,
+  onRestore,
+  onPermanentDelete,
   ...props
 }: MemoCardProps) => {
+  const date = memo.deletedAt ?? memo.updatedAt;
+  const tags = memo.isAiGenerated ? [AI_TAG, ...memo.tagList] : memo.tagList;
+  const { containerRef, measureRef, visibleTags, hiddenTags } =
+    useVisibleTags(tags);
+  const trashActions = [
+    { label: '복원', icon: 'ic_restore', onClick: onRestore },
+    { label: '영구 삭제', icon: 'ic_trash_16', onClick: onPermanentDelete },
+  ] as const;
+
   return (
     <article
       {...props}
-      className={styles.cardContainer({ isSelected, isDragging, isNew })}
+      className={styles.cardContainer({ isSelected, isDragging })}
     >
-      <div className={styles.mainInfoContainer}>
-        <div className={styles.tagContainer}>
-          {isAiGenerated && <Tag size="md" color="grey" text="AI 결과물" />}
-          {tagList.length === 0 ? (
-            <button
-              type="button"
-              className={styles.tagSelectButton}
-              onClick={(event) => {
-                event.stopPropagation();
-                onSelectTag?.(memoId);
-              }}
-            >
-              <Icon name="ic_plus" size={16} color="secondary" />
-              <span className={styles.tagSelectButtonText}>태그 선택</span>
-            </button>
+      <div className={styles.top}>
+        <div ref={containerRef} className={styles.tagContainer}>
+          {tags.length === 0 ? (
+            <Tag size="sm" color="none" text="미분류" />
           ) : (
-            tagList.map((tag) => (
-              <Tag
-                key={tag.tagId}
-                size="md"
-                color={tag.color ?? ''}
-                text={tag.name ?? ''}
-              />
-            ))
+            <>
+              {visibleTags.map((tag) => (
+                <Tag
+                  key={tag.tagId}
+                  size="sm"
+                  color={tag.color}
+                  text={tag.name}
+                />
+              ))}
+
+              {hiddenTags.length > 0 && (
+                <div className={styles.hiddenTagBadge}>
+                  <Tag size="sm" color="grey" text={`+${hiddenTags.length}`} />
+                  <div className={styles.hiddenTagTooltip}>
+                    <Tooltip
+                      title={hiddenTags.map((tag) => tag.name).join(', ')}
+                    />
+                  </div>
+                </div>
+              )}
+              <div ref={measureRef} className={styles.tagMeasure} aria-hidden>
+                <Tag size="sm" color="grey" text={`+${tags.length}`} />
+                {tags.map((tag) => (
+                  <Tag
+                    key={tag.tagId}
+                    size="sm"
+                    color={tag.color}
+                    text={tag.name}
+                  />
+                ))}
+              </div>
+            </>
           )}
         </div>
-        <div className={styles.contentsContainer}>
-          <Title title={title || '제목없음'} />
-          <p className={styles.content}>{content}</p>
-        </div>
+
+        {onRestore && (
+          <div className={styles.actionContainer}>
+            {trashActions.map(({ label, icon, onClick }) => (
+              <IconButton
+                key={label}
+                icon={icon}
+                label={label}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onClick?.();
+                }}
+              />
+            ))}
+          </div>
+        )}
       </div>
-      <div className={styles.subInfoContainer}>
+      <div className={styles.textContainer}>
+        <p className={styles.title}>{memo.title || '제목 없음'}</p>
+        <p className={styles.preview}>{memo.content}</p>
+      </div>
+      <div className={styles.meta}>
         <div className={styles.countContainer}>
           <div className={styles.count}>
-            <Icon name="ic_file" size={28} color="secondary" />
-            <span>{fileCount}</span>
+            <Icon name="ic_attach" size={16} color="secondary" />
+            <span>{memo.fileCount}</span>
           </div>
           <div className={styles.count}>
-            <Icon name="ic_img" size={28} color="secondary" />
-            <span>{imageCount}</span>
+            <Icon name="ic_image" size={16} color="secondary" />
+            <span>{memo.imageCount}</span>
           </div>
         </div>
-        <time>{formatDate(updatedAt)}</time>
+        <time className={styles.date({ isTrash: !!onRestore })}>
+          {formatMonthDayOrFullDate(date)}
+        </time>
       </div>
     </article>
   );
