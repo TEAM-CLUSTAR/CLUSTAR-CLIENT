@@ -32,8 +32,9 @@ export const button = recipe({
     color: color.icon.secondary,
 
     selectors: {
-      '&:hover:not(:disabled)': { color: color.icon.primary },
-      '&:active:not(:disabled)': { color: color.icon.primary },
+      '&:hover:not(:disabled), &:active:not(:disabled)': {
+        color: color.icon.primary,
+      },
       '&:disabled': { color: color.icon.disabled, cursor: 'not-allowed' },
     },
   },
