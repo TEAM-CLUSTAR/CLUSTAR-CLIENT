@@ -4,8 +4,6 @@ import { spacing } from '@cds/token/v2';
 import { themeVars } from '@cds/ui';
 
 const HEADER_CONTAINER = 'header';
-const HEADER_MAX_WIDTH = '1104px';
-const HEADER_MIN_WIDTH = '732px';
 const LIST_MIN_WIDTH = '816px';
 
 export const container = style({
@@ -27,7 +25,8 @@ export const headerSection = style({
 
 export const headerContainer = style({
   width: '100%',
-  maxWidth: HEADER_MIN_WIDTH,
+  minWidth: '540px',
+  maxWidth: '732px',
   marginInline: 'auto',
   position: 'sticky',
   top: 0,
@@ -35,7 +34,7 @@ export const headerContainer = style({
 
   '@container': {
     [`${HEADER_CONTAINER} (min-width: ${LIST_MIN_WIDTH})`]: {
-      maxWidth: HEADER_MAX_WIDTH,
+      maxWidth: '1104px',
     },
   },
 });
