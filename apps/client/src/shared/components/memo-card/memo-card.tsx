@@ -18,7 +18,6 @@ type MemoCardData = {
   tagList: components['schemas']['TagResponse'][];
   fileCount: number;
   imageCount: number;
-  isAiGenerated: boolean;
 };
 
 interface MemoCardProps extends ComponentProps<'article'> {
@@ -29,9 +28,6 @@ interface MemoCardProps extends ComponentProps<'article'> {
   onPermanentDelete?: () => void;
 }
 
-// @TODO: 서버가 AI 결과물 형식을 내려주면 이 상수를 지우고 그 값으로 태그 이름 표시
-const AI_TAG = { tagId: -1, name: 'AI 결과물', color: 'grey', parentId: null };
-
 const MemoCard = ({
   memo,
   isSelected = false,
@@ -41,9 +37,9 @@ const MemoCard = ({
   ...props
 }: MemoCardProps) => {
   const date = memo.deletedAt ?? memo.updatedAt;
-  const tags = memo.isAiGenerated ? [AI_TAG, ...memo.tagList] : memo.tagList;
-  const { containerRef, measureRef, visibleTags, hiddenTags } =
-    useVisibleTags(tags);
+  const { containerRef, measureRef, visibleTags, hiddenTags } = useVisibleTags(
+    memo.tagList,
+  );
   const trashActions = [
     { label: '복원', icon: 'ic_restore', onClick: onRestore },
     { label: '영구 삭제', icon: 'ic_trash_16', onClick: onPermanentDelete },
@@ -56,13 +52,13 @@ const MemoCard = ({
     >
       <div className={styles.top}>
         <div ref={containerRef} className={styles.tagContainer}>
-          {tags.length === 0 ? (
+          {memo.tagList.length === 0 ? (
             <Tag size="sm" color="none" text="미분류" />
           ) : (
             <>
               {visibleTags.map((tag) => (
                 <Tag
-                  key={tag.tagId}
+                  key={tag.tagId ?? tag.name}
                   size="sm"
                   color={tag.color}
                   text={tag.name}
@@ -80,10 +76,10 @@ const MemoCard = ({
                 </div>
               )}
               <div ref={measureRef} className={styles.tagMeasure} aria-hidden>
-                <Tag size="sm" color="grey" text={`+${tags.length}`} />
-                {tags.map((tag) => (
+                <Tag size="sm" color="grey" text={`+${memo.tagList.length}`} />
+                {memo.tagList.map((tag) => (
                   <Tag
-                    key={tag.tagId}
+                    key={tag.tagId ?? tag.name}
                     size="sm"
                     color={tag.color}
                     text={tag.name}

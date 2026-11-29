@@ -247,6 +247,7 @@ export const useAiPanelChat = ({
         title: message.title,
         content: message.text,
         sourceMemoIds,
+        option: message.option ?? undefined,
       });
       setIsSaveConfirmModalOpen(true);
     } catch {

@@ -164,6 +164,7 @@ export const toMemoDetail = (response: GetMemoResponse): MemoType => {
 
   return {
     ...memoDetail,
+    tagList: memoDetail.tagList.filter((tag) => tag.type === 'NORMAL'),
     images: memoDetail.images.map((image) => ({ ...image, status: 'saved' })),
     files: memoDetail.files.map((file) => ({ ...file, status: 'saved' })),
   };

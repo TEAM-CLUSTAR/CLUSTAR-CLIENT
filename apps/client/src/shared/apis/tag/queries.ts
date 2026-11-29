@@ -98,6 +98,7 @@ interface TagHierarchyNode {
   tagId?: number;
   name: string;
   color: string;
+  type: 'NORMAL' | 'AI';
   parentId: number | null;
   childTags?: TagHierarchyNode[];
 }
@@ -113,6 +114,7 @@ const toTagTreeNode = (
     tagId: node.tagId,
     name: node.name,
     color: node.color,
+    type: node.type,
     parentId: node.parentId,
     children: (node.childTags ?? [])
       .map(toTagTreeNode)
