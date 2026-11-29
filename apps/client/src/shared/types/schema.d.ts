@@ -311,6 +311,151 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/ai/reviews': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 검토 시작
+     * @description [검토하기] 버튼. AI가 본문 전체를 읽고 빈틈 카드를 만들어 새 버전으로 저장합니다.
+     *     - 본문(제목 제외, 공백 포함)이 300자 이상이어야 합니다
+     *     - 진행 중인 검토가 있으면 409, AI 호출이 실패하면 503(아무것도 저장되지 않음)
+     *     - AI 분석이 끝날 때까지 응답을 기다립니다(수 초). 요청 전에 본문 자동 저장을 먼저 끝내 주세요
+     *     - 응답의 `version`이 새 문서 버전(첫 검토는 2), `findings`가 비어 있으면 짚을 곳이 없는 것입니다
+     */
+    post: operations['startReview'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/ai/reviews/{reviewId}/rerun': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 다시 검토
+     * @description [다시 검토하기] 버튼. 반영한 문장이 들어간 지금 본문으로 다시 분석해 새 버전을 만듭니다.
+     *     - 지금 버전은 종료로 남고(기록 보존), 응답의 `reviewId`가 새로 바뀝니다. 이후 요청은 새 ID로 보내 주세요
+     *     - 반영하지 않은 카드는 AI 결과와 상관없이 대화째 그대로 옮겨집니다(답하던 내용 유지)
+     *     - 반영한 카드는 목록에서 빠지고, AI가 찾은 새 빈틈이 추가됩니다. 번호는 본문 순서로 다시 매깁니다
+     *     - AI가 실패하면 503이고 지금 버전은 그대로 남습니다
+     */
+    post: operations['rerunReview'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/ai/reviews/{reviewId}/findings/{findingId}/refine': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 문장 다듬기
+     * @description 카드 아래 [반영하기] 버튼. 지금까지 보낸 답만 재료로, 문서에 넣을 문장으로 다듬어 돌려줍니다.
+     *     - `refinedText`: 질문마다 "라벨: 문장" 한 줄씩. 본문의 짚은 문장 아래 미리보기 편집창에 넣습니다
+     *     - `rawText`: 내 답 원문. '원문 비교'에 보여줍니다
+     *     - 서버에 저장하지 않습니다. [취소]는 서버 호출 없이 화면만 닫으면 됩니다
+     *     - 답이 없으면 400, AI 실패 시 503([다시 시도] 표시. [원문 그대로 넣기]는 계속 가능)
+     */
+    post: operations['refine'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/ai/reviews/{reviewId}/findings/{findingId}/apply': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 문서에 반영
+     * @description 미리보기의 [문서에 반영](type=REFINED) / [원문 그대로 넣기](type=RAW) 버튼.
+     *     짚은 문장이 있는 줄 바로 다음 줄에 문장을 넣고 카드를 APPLIED로 바꿉니다.
+     *     - REFINED: `text`에 미리보기에서 고친 최종 문장을 보냅니다(비어 있으면 400)
+     *     - RAW: `text` 없이 보내면 서버가 저장된 내 답을 그대로 넣습니다(다듬기가 실패했어도 가능)
+     *     - 응답의 `content`(반영 후 본문 전체)로 **편집기 내용을 반드시 바꿔 주세요.** 자동 저장이 옛 본문으로 덮어쓰면 반영 문장이 사라집니다
+     *     - 본문이 바뀌어 짚은 문장을 못 찾으면 409, 이미 반영한 카드면 409
+     */
+    post: operations['apply'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/ai/reviews/{reviewId}/findings/{findingId}/answers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 답 보내기
+     * @description 빈틈 카드 입력창의 ↑ 버튼. 내 답을 저장하고 카드를 ANSWERING으로 바꿉니다.
+     *     - 첫 답이면 AI가 후속 질문을 만들어 `aiMessage`로 함께 돌려줍니다(수 초 소요)
+     *     - 두 번째 답부터는 `aiMessage`가 null입니다. 이때 프론트가 고정 안내 문구를 보여줍니다
+     *     - 후속 질문 생성이 실패해도 답은 저장되고 `aiMessage`만 null로 옵니다(에러 아님)
+     *     - 답은 1000자 이하, 이미 반영한 카드면 409
+     */
+    post: operations['answer'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/ai/reviews/{reviewId}/end': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 검토 종료
+     * @description [검토 종료] 버튼. 진행 중 검토를 끝내고 01 기본 화면으로 돌아갑니다.
+     *     - 반영한 문장은 이미 본문에 들어가 있으므로 따로 합칠 것이 없습니다(반영 블록 표시만 없애면 됩니다)
+     *     - 반영하지 않은 카드와 답은 화면에서 사라지지만, 버전 기록으로는 남습니다
+     *     - 응답의 `currentVersion`을 '문서 vN'에 쓰고, 4-t 안내 문구('검토를 마쳤어요…')는 프론트가 띄웁니다
+     *     - 없거나 이미 종료된 검토면 404
+     */
+    post: operations['endReview'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/memos/{memoId}/re-embed': {
     parameters: {
       query?: never;
@@ -686,6 +831,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/ai/reviews/active': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 현재 검토 조회
+     * @description 메모를 열거나 새로고침할 때 호출합니다.
+     *     - `currentVersion`: 현재 문서 버전(한 번도 검토하지 않았으면 1)
+     *     - `review`가 null이면 검토 전 또는 종료 후 화면(01)을 보여줍니다
+     *     - `review`가 있으면 카드 목록·대화·반영 결과로 검토 화면(03~08)을 복원합니다
+     */
+    get: operations['getActiveReview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/memos/embedding-failures': {
     parameters: {
       query?: never;
@@ -748,6 +916,8 @@ export interface components {
       tagId: number;
       name: string;
       color: string;
+      /** @enum {string} */
+      type: 'NORMAL' | 'AI';
       /** Format: int64 */
       parentId: number | null;
     };
@@ -992,6 +1162,11 @@ export interface components {
       title: string;
       content: string;
       sourceMemoIds: number[];
+      /**
+       * @description 생성 시 사용한 AI 옵션. 생략하면 AI 결과물로 표시합니다.
+       * @enum {string}
+       */
+      option?: 'MERGE' | 'STRUCTURE' | 'SUMMARY' | 'DEFAULT';
     };
     ApiResponseCreateChatRoomResponse: {
       /** Format: int32 */
@@ -1083,6 +1258,208 @@ export interface components {
     MemoAiResponseForPlan: {
       aiResponse: components['schemas']['MemoAiResponse'];
       evaluation: components['schemas']['AiEvaluationResult'];
+    };
+    ReviewStartRequest: {
+      /**
+       * Format: int64
+       * @description 검토할 메모 ID
+       * @example 3
+       */
+      memoId: number;
+    };
+    ApiResponseReviewResponse: {
+      /** Format: int32 */
+      code: number;
+      msg: string;
+      data?: components['schemas']['ReviewResponse'];
+    };
+    /** @description 빈틈 카드 목록(번호순). 비어 있으면 짚을 곳을 찾지 못한 것 */
+    FindingResponse: {
+      /**
+       * Format: int64
+       * @description 빈틈 카드 ID
+       */
+      findingId: number;
+      /**
+       * Format: int32
+       * @description 본문 마커와 카드를 잇는 번호(1부터, 본문 순서)
+       */
+      number: number;
+      /**
+       * @description 유형. CRITERIA: 판단 기준 / STAKEHOLDER: 빠진 사람 / EDGE_CASE: 예외 상황
+       * @enum {string}
+       */
+      category: 'CRITERIA' | 'STAKEHOLDER' | 'EDGE_CASE';
+      /** @description 위치(섹션 제목). 예: 2. 타깃 */
+      sectionLabel?: string;
+      /** @description AI가 짚은 본문 문장 원문. 이 문장을 본문에서 찾아 밑줄과 번호를 표시한다 */
+      anchorText: string;
+      /** @description 카드 제목 */
+      title: string;
+      /** @description 짚은 곳 */
+      reason: string;
+      /** @description 왜 빈틈으로 봤나요(근거) */
+      evidence: string;
+      /** @description AI 첫 질문. 카드를 열면 바로 보여준다 */
+      question: string;
+      /**
+       * @description OPEN: 아직 답 없음 / ANSWERING: 답하는 중 / APPLIED: 반영됨
+       * @enum {string}
+       */
+      status: 'OPEN' | 'ANSWERING' | 'APPLIED';
+      /** @description 대화(사용자 답, AI 후속 질문). 오래된 순 */
+      messages: components['schemas']['ReviewMessageResponse'][];
+      /** @description 본문에 넣은 문장. 반영 전에는 null */
+      appliedText?: string;
+    };
+    /** @description 대화(사용자 답, AI 후속 질문). 오래된 순 */
+    ReviewMessageResponse: {
+      /**
+       * Format: int64
+       * @description 대화 ID
+       */
+      messageId: number;
+      /**
+       * @description USER: 사용자의 답 / AI: AI 후속 질문
+       * @enum {string}
+       */
+      role: 'USER' | 'AI';
+      /** @description 내용 */
+      content: string;
+      /**
+       * Format: date-time
+       * @description 작성 시각
+       */
+      createdAt: string;
+    };
+    ReviewResponse: {
+      /**
+       * Format: int64
+       * @description 검토 ID. 다시 검토하면 새 ID가 발급된다
+       */
+      reviewId: number;
+      /**
+       * Format: int32
+       * @description 문서 버전(원본 v1, 검토할 때마다 +1)
+       */
+      version: number;
+      /** @description 빈틈 카드 목록(번호순). 비어 있으면 짚을 곳을 찾지 못한 것 */
+      findings: components['schemas']['FindingResponse'][];
+    };
+    ApiResponseRefineResponse: {
+      /** Format: int32 */
+      code: number;
+      msg: string;
+      data?: components['schemas']['RefineResponse'];
+    };
+    RefineResponse: {
+      /**
+       * Format: int64
+       * @description 빈틈 카드 ID
+       */
+      findingId: number;
+      /**
+       * @description AI가 다듬은 문장. 질문마다 "라벨: 문장" 한 줄씩(줄바꿈 \n). 미리보기 편집창에 넣는다
+       * @example 선정 기준: 1~2학년이 기초 전공책을 제일 많이 사기 때문이다.
+       *     그 외 학생: 3~4학년도 살 수 있지만, 홍보는 저학년 위주로 한다.
+       */
+      refinedText: string;
+      /** @description 내 답 원문(보낸 순서대로 줄바꿈). '원문 비교'에 보여준다 */
+      rawText: string;
+    };
+    ReviewApplyRequest: {
+      /**
+       * @description REFINED: 다듬은 문장 반영 / RAW: 내 답 원문 그대로 반영
+       * @example REFINED
+       * @enum {string}
+       */
+      type: 'REFINED' | 'RAW';
+      /**
+       * @description REFINED일 때 넣을 최종 문장(미리보기에서 고친 그대로). RAW면 보내지 않아도 된다
+       * @example 선정 기준: 1~2학년이 기초 전공책을 제일 많이 사기 때문이다.
+       */
+      text?: string;
+    };
+    ApiResponseApplyResponse: {
+      /** Format: int32 */
+      code: number;
+      msg: string;
+      data?: components['schemas']['ApplyResponse'];
+    };
+    /** @description 반영된 카드 */
+    AppliedFinding: {
+      /**
+       * Format: int64
+       * @description 빈틈 카드 ID
+       */
+      findingId?: number;
+      /**
+       * @description APPLIED
+       * @enum {string}
+       */
+      status?: 'OPEN' | 'ANSWERING' | 'APPLIED';
+      /** @description 본문에 넣은 문장. 검토 중 반영 블록 표시에 쓴다 */
+      appliedText?: string;
+    };
+    ApplyResponse: {
+      /**
+       * Format: int64
+       * @description 메모 ID
+       */
+      memoId: number;
+      /** @description 반영 후 본문 전체. 프론트는 편집기 내용을 반드시 이 값으로 바꿔야 한다(자동 저장이 덮어쓰지 않도록) */
+      content: string;
+      /**
+       * Format: date-time
+       * @description 메모 수정 시각
+       */
+      updatedAt: string;
+      finding: components['schemas']['AppliedFinding'];
+    };
+    ReviewAnswerRequest: {
+      /**
+       * @description 사용자의 답(1000자 이하)
+       * @example 음 1~2학년이 기초 전공책을 제일 많이 사서
+       */
+      content: string;
+    };
+    AnswerResponse: {
+      /**
+       * Format: int64
+       * @description 빈틈 카드 ID
+       */
+      findingId: number;
+      /**
+       * @description 카드 상태. 답을 보내면 ANSWERING
+       * @enum {string}
+       */
+      status: 'OPEN' | 'ANSWERING' | 'APPLIED';
+      answer: components['schemas']['ReviewMessageResponse'];
+      aiMessage?: components['schemas']['ReviewMessageResponse'];
+    };
+    ApiResponseAnswerResponse: {
+      /** Format: int32 */
+      code: number;
+      msg: string;
+      data?: components['schemas']['AnswerResponse'];
+    };
+    ApiResponseEndReviewResponse: {
+      /** Format: int32 */
+      code: number;
+      msg: string;
+      data?: components['schemas']['EndReviewResponse'];
+    };
+    EndReviewResponse: {
+      /**
+       * Format: int64
+       * @description 메모 ID
+       */
+      memoId: number;
+      /**
+       * Format: int32
+       * @description 현재 문서 버전(방금 종료한 검토의 버전). 01 화면의 '문서 vN'에 쓴다
+       */
+      currentVersion: number;
     };
     ApiResponseReEmbeddingResultResponse: {
       /** Format: int32 */
@@ -1209,6 +1586,8 @@ export interface components {
       tagId: number;
       name: string;
       color: string;
+      /** @enum {string} */
+      type: 'NORMAL' | 'AI';
       /** Format: int64 */
       parentId: number | null;
     };
@@ -1236,6 +1615,8 @@ export interface components {
       tagId: number;
       name: string;
       color: string;
+      /** @enum {string} */
+      type: 'NORMAL' | 'AI';
       /** Format: int64 */
       parentId: number | null;
     };
@@ -1447,6 +1828,11 @@ export interface components {
        * @description 휴지통으로 옮긴 시각. 다음 페이지 조회 시 cursorDeletedAt에 전달합니다.
        */
       deletedAt: string;
+      /**
+       * Format: int64
+       * @description 보관 기한까지 남은 일수. 하루 미만은 1, 만료 후는 0, 삭제 시각이 없으면 null입니다.
+       */
+      remainingDays: number | null;
       tagList: components['schemas']['TagResponse'][];
     };
     ApiResponseMemoStructureListResponse: {
@@ -1591,6 +1977,25 @@ export interface components {
       memoIds: number[];
       /** Format: date-time */
       createdAt: string;
+    };
+    ActiveReviewResponse: {
+      /**
+       * Format: int64
+       * @description 메모 ID
+       */
+      memoId: number;
+      /**
+       * Format: int32
+       * @description 현재 문서 버전. 한 번도 검토하지 않았으면 1(원본)
+       */
+      currentVersion: number;
+      review?: components['schemas']['ReviewResponse'];
+    };
+    ApiResponseActiveReviewResponse: {
+      /** Format: int32 */
+      code: number;
+      msg: string;
+      data?: components['schemas']['ActiveReviewResponse'];
     };
     ApiResponseListEmbeddingFailureResponse: {
       /** Format: int32 */
@@ -2335,6 +2740,551 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['ApiResponseMemoAiResponseForPlan'];
+        };
+      };
+    };
+  };
+  startReview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewStartRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseReviewResponse'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      405: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+    };
+  };
+  rerunReview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reviewId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseReviewResponse'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      405: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+    };
+  };
+  refine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reviewId: number;
+        findingId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseRefineResponse'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      405: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+    };
+  };
+  apply: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reviewId: number;
+        findingId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewApplyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseApplyResponse'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      405: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+    };
+  };
+  answer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reviewId: number;
+        findingId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewAnswerRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseAnswerResponse'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      405: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+    };
+  };
+  endReview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reviewId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseEndReviewResponse'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      405: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
         };
       };
     };
@@ -3242,6 +4192,84 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['ApiResponseActiveChatRoomResponse'];
+        };
+      };
+    };
+  };
+  getActiveReview: {
+    parameters: {
+      query: {
+        memoId: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseActiveReviewResponse'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      405: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
         };
       };
     };
