@@ -38,7 +38,7 @@ const LoginPage = () => {
                 />
               }
             >
-              Google로 계속하기
+              <span className={styles.googleButtonText}>Google로 계속하기</span>
             </Button>
             <p className={styles.infoText}>
               계속 진행하면 <span className={styles.infoLink}>이용약관</span> 및{' '}
