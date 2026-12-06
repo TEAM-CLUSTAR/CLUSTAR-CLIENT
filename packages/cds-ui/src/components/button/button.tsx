@@ -3,7 +3,12 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import * as styles from './button.css';
 
 export type ButtonSizeType = 'sm' | 'md';
-export type ButtonVariantType = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariantType =
+  | 'primary'
+  | 'secondary'
+  | 'ghost'
+  | 'ghost_danger'
+  | 'danger';
 
 export interface ButtonProps extends Omit<
   ComponentPropsWithoutRef<'button'>,
