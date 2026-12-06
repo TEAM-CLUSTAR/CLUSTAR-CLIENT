@@ -17,7 +17,11 @@ const Tag = ({ text, color = 'grey', size = 'sm', onRemove }: TagProps) => {
   return (
     <div
       className={styles.container({ size, removable: !!onRemove })}
-      style={{ backgroundColor, color: textColor, outlineColor: borderColor }}
+      style={{
+        backgroundColor,
+        color: textColor,
+        border: borderColor && `1px solid ${borderColor}`,
+      }}
     >
       <p className={styles.text}>{text}</p>
       {onRemove && (

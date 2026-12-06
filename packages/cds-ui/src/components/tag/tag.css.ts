@@ -11,8 +11,6 @@ export const container = recipe({
     gap: spacing[2],
     padding: `0 ${spacing[4]}`,
     borderRadius: radius.sm,
-    outline: '1px solid transparent',
-    outlineOffset: '-1px',
     userSelect: 'none',
   },
   variants: {
