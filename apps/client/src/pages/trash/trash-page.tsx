@@ -110,7 +110,7 @@ const TrashPage = () => {
           </Header>
           {hasMemos && (
             <div className={styles.notice}>
-              <Icon name="ic_info" size={16} color="brand" />
+              <Icon name="ic_info" size={20} color="brand" />
               <p className={styles.noticeText}>
                 휴지통의 메모는 30일이 지나면 영구 삭제돼요.
               </p>
