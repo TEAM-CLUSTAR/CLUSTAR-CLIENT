@@ -8,7 +8,7 @@ import { TagNode } from '@shared/apis/tag/type';
 import * as styles from './tag-input-field.css';
 
 const MAX_TAG_DEPTH = 3;
-const MAX_TAG_NAME_LENGTH = 10;
+const MAX_TAG_NAME_LENGTH = 20;
 
 export interface TagInputFieldProps {
   selectedTags: TagNode[];
