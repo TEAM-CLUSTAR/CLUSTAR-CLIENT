@@ -136,42 +136,20 @@ const MemoDetail = ({
           <div className={styles.bodyGroup}>
             <div className={styles.contentGroup}>
               {/* 태그 선택 섹션 */}
-              {tagInputValue.trim() !== '' || hasNoParentTags ? (
-                <TagPopover
-                  mode="create"
-                  selectedTags={tagList}
-                  onRemoveTag={handleToggleTag}
-                  isOpen={isTagPopoverOpen}
-                  onFocus={() => setIsTagPopoverOpen(true)}
-                  onEnter={handleCreateTag}
-                  value={tagInputValue}
-                  onChange={setTagInputValue}
-                  newTagName={tagInputValue}
-                  onCreate={() => {
-                    const created = handleCreateTag(tagInputValue);
-                    if (created) setTagInputValue('');
-                  }}
-                  onClose={() => setIsTagPopoverOpen(false)}
-                />
-              ) : (
-                activeParent && (
-                  <TagPopover
-                    mode="browse"
-                    selectedTags={tagList}
-                    onRemoveTag={handleToggleTag}
-                    isOpen={isTagPopoverOpen}
-                    onFocus={() => setIsTagPopoverOpen(true)}
-                    onChange={setTagInputValue}
-                    parentTags={parentTags}
-                    selectedParentId={activeParent.tagId}
-                    onSelectParent={setActiveParentId}
-                    tagTree={activeParent}
-                    selectedIds={tagList.map((tag) => tag.tagId)}
-                    onToggleTag={handleToggleTag}
-                    onClose={() => setIsTagPopoverOpen(false)}
-                  />
-                )
-              )}
+              <TagPopover
+                selectedTags={tagList}
+                isOpen={isTagPopoverOpen}
+                onFocus={() => setIsTagPopoverOpen(true)}
+                onEnter={handleCreateTag}
+                value={tagInputValue}
+                onChange={setTagInputValue}
+                parentTags={parentTags}
+                hasNoParentTags={hasNoParentTags}
+                onSelectParent={setActiveParentId}
+                tagTree={activeParent}
+                onToggleTag={handleToggleTag}
+                onClose={() => setIsTagPopoverOpen(false)}
+              />
 
               {/* 제목 섹션 */}
               <input

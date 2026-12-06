@@ -13,26 +13,14 @@ import TagInputField, {
 
 import * as styles from './tag-popover.css';
 
-type TagPopoverPanelProps =
-  | {
-      mode: 'browse';
-      parentTags: TagNode[];
-      selectedParentId: number;
-      onSelectParent: (tagId: number) => void;
-      tagTree: TreeNode<TagNode>;
-      selectedIds: number[];
-      onToggleTag: (tagId: number) => void;
-    }
-  | {
-      mode: 'create';
-      newTagName: string;
-      onCreate: () => void;
-    };
-
-type TagPopoverProps = TagInputFieldProps &
-  TagPopoverPanelProps & {
-    onClose: () => void;
-  };
+type TagPopoverProps = Omit<TagInputFieldProps, 'onRemoveTag'> & {
+  parentTags: TagNode[];
+  hasNoParentTags: boolean;
+  onSelectParent: (tagId: number) => void;
+  tagTree?: TreeNode<TagNode>;
+  onToggleTag: (tagId: number) => void;
+  onClose: () => void;
+};
 
 const TagPopover = (props: TagPopoverProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -61,6 +49,14 @@ const TagPopover = (props: TagPopoverProps) => {
     };
   }, [props.isOpen]);
 
+  const isCreating = props.value.trim() !== '' || props.hasNoParentTags;
+
+  const handleCreateClick = () => {
+    if (props.onEnter(props.value)) {
+      props.onChange('');
+    }
+  };
+
   const handleBlur = ({
     currentTarget,
     relatedTarget,
@@ -81,7 +77,7 @@ const TagPopover = (props: TagPopoverProps) => {
     >
       <TagInputField
         selectedTags={props.selectedTags}
-        onRemoveTag={props.onRemoveTag}
+        onRemoveTag={props.onToggleTag}
         isOpen={props.isOpen}
         onFocus={props.onFocus}
         onEnter={props.onEnter}
@@ -90,46 +86,48 @@ const TagPopover = (props: TagPopoverProps) => {
       />
 
       {props.isOpen && (
-        <div className={styles.panel}>
-          {props.mode === 'browse' ? (
-            <>
+        <>
+          {!isCreating && props.tagTree && (
+            <div className={styles.panel}>
               <span className={styles.label}>
-                태그 선택({props.selectedIds.length}개)
+                태그 선택({props.selectedTags.length}개)
               </span>
 
               <div className={styles.contentContainer}>
                 <ParentTagList
                   tags={props.parentTags}
-                  selectedTagId={props.selectedParentId}
+                  selectedTagId={props.tagTree.tagId}
                   onSelect={props.onSelectParent}
                 />
                 <div className={styles.treeContainer}>
                   <TagCheckTree
                     tag={props.tagTree}
-                    selectedIds={props.selectedIds}
+                    selectedIds={props.selectedTags.map((tag) => tag.tagId)}
                     onToggle={props.onToggleTag}
                   />
                 </div>
               </div>
-            </>
-          ) : (
-            <>
+            </div>
+          )}
+
+          {isCreating && (
+            <div className={styles.panel}>
               <span className={styles.label}>태그 생성</span>
 
               <button
                 type="button"
                 className={styles.createFieldButton}
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={props.onCreate}
+                onClick={handleCreateClick}
               >
                 <Icon name="ic_plus" size={20} color="secondary" />
                 <span className={styles.createText}>
-                  {props.newTagName || '새로운 태그명'}
+                  {props.value || '새로운 태그명'}
                 </span>
               </button>
-            </>
+            </div>
           )}
-        </div>
+        </>
       )}
     </div>
   );
