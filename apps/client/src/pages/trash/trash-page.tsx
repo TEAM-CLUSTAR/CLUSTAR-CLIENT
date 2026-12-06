@@ -59,7 +59,10 @@ const TrashPage = () => {
 
   const { mutate: deleteTrashMemo } = useMutation({
     ...useDeleteTrashMemo(),
-    onSuccess: invalidateTrash,
+    onSuccess: () => {
+      invalidateTrash();
+      toast.success('메모를 삭제했어요');
+    },
   });
 
   const handleRestore = ({ memoId, title }: TrashMemo) => {
