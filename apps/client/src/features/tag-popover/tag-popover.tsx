@@ -104,6 +104,7 @@ const TagPopover = (props: TagPopoverProps) => {
                 />
                 <div className={styles.treeContainer}>
                   <TagCheckTree
+                    key={props.tagTree.tagId}
                     tag={props.tagTree}
                     selectedIds={props.selectedTags.map((tag) => tag.tagId)}
                     onToggle={props.onToggleTag}

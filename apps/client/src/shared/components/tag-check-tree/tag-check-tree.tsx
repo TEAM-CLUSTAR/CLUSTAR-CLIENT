@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { TagNode } from '@shared/apis/tag/type';
 import TreeLine from '@shared/components/tree-line/tree-line';
@@ -13,16 +13,48 @@ interface TagCheckTreeProps {
   revealedTagId?: number;
 }
 
+const findAncestorIds = (
+  node: TreeNode<TagNode>,
+  targetId: number,
+): number[] | undefined => {
+  if (node.tagId === targetId) {
+    return [];
+  }
+
+  for (const child of node.children) {
+    const ancestorIds = findAncestorIds(child, targetId);
+    if (ancestorIds) {
+      return [node.tagId, ...ancestorIds];
+    }
+  }
+
+  return undefined;
+};
+
+const getIdsToExpand = (node: TreeNode<TagNode>, tagId?: number) =>
+  tagId === undefined ? [] : (findAncestorIds(node, tagId) ?? []);
+
 const TagCheckTree = ({
   tag,
   selectedIds,
   onToggle,
   revealedTagId,
 }: TagCheckTreeProps) => {
-  const [collapsedIds, setCollapsedIds] = useState<Set<number>>(new Set());
+  const [expandedIds, setExpandedIds] = useState(
+    () => new Set([tag.tagId, ...getIdsToExpand(tag, revealedTagId)]),
+  );
+
+  useEffect(() => {
+    const idsToExpand = getIdsToExpand(tag, revealedTagId);
+    setExpandedIds((prev) =>
+      idsToExpand.every((id) => prev.has(id))
+        ? prev
+        : new Set([...prev, ...idsToExpand]),
+    );
+  }, [revealedTagId, tag]);
 
   const handleToggleExpand = (tagId: number) => {
-    setCollapsedIds((prev) => {
+    setExpandedIds((prev) => {
       const next = new Set(prev);
       if (next.has(tagId)) {
         next.delete(tagId);
@@ -39,7 +71,7 @@ const TagCheckTree = ({
         tag={tag}
         selectedIds={new Set(selectedIds)}
         onToggle={onToggle}
-        collapsedIds={collapsedIds}
+        expandedIds={expandedIds}
         onToggleExpand={handleToggleExpand}
         revealedTagId={revealedTagId}
       />

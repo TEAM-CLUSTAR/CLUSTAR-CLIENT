@@ -12,7 +12,7 @@ interface TagCheckTreeItemProps {
   tag: TreeNode<TagNode>;
   selectedIds: Set<number>;
   onToggle: (tagId: number) => void;
-  collapsedIds: Set<number>;
+  expandedIds: Set<number>;
   onToggleExpand: (tagId: number) => void;
   revealedTagId?: number;
 }
@@ -21,7 +21,7 @@ const TagCheckTreeItem = ({
   tag,
   selectedIds,
   onToggle,
-  collapsedIds,
+  expandedIds,
   onToggleExpand,
   revealedTagId,
 }: TagCheckTreeItemProps) => {
@@ -35,7 +35,7 @@ const TagCheckTreeItem = ({
   }, [isRevealed]);
 
   const hasChildren = tag.children.length > 0;
-  const isExpanded = !collapsedIds.has(tag.tagId);
+  const isExpanded = expandedIds.has(tag.tagId);
   const isChecked = selectedIds.has(tag.tagId);
 
   const handleExpandClick = () => {
@@ -91,7 +91,7 @@ const TagCheckTreeItem = ({
                   tag={child}
                   selectedIds={selectedIds}
                   onToggle={onToggle}
-                  collapsedIds={collapsedIds}
+                  expandedIds={expandedIds}
                   onToggleExpand={onToggleExpand}
                   revealedTagId={revealedTagId}
                 />
