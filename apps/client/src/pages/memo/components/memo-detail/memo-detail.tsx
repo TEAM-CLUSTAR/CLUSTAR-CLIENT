@@ -76,7 +76,6 @@ const MemoDetail = ({
   const [isTagPopoverOpen, setIsTagPopoverOpen] = useState(
     defaultTagPopoverOpen,
   );
-  const [tagInputValue, setTagInputValue] = useState('');
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const { title, content, images, files, tagList } = memo;
   const {
@@ -84,6 +83,9 @@ const MemoDetail = ({
     hasNoParentTags,
     activeParent,
     setActiveParentId,
+    tagInputValue,
+    handleTagInputChange,
+    matchedTag,
     handleToggleTag,
     handleCreateTag,
     isTagLimitExceeded,
@@ -142,12 +144,13 @@ const MemoDetail = ({
                 onFocus={() => setIsTagPopoverOpen(true)}
                 onEnter={handleCreateTag}
                 value={tagInputValue}
-                onChange={setTagInputValue}
+                onChange={handleTagInputChange}
                 parentTags={parentTags}
                 hasNoParentTags={hasNoParentTags}
                 onSelectParent={setActiveParentId}
                 tagTree={activeParent}
                 onToggleTag={handleToggleTag}
+                revealedTagId={matchedTag?.tagId}
                 onClose={() => setIsTagPopoverOpen(false)}
               />
 

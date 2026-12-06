@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 import { Icon } from '@cds/icon';
 
 import { TagNode } from '@shared/apis/tag/type';
@@ -12,6 +14,7 @@ interface TagCheckTreeItemProps {
   onToggle: (tagId: number) => void;
   collapsedIds: Set<number>;
   onToggleExpand: (tagId: number) => void;
+  revealedTagId?: number;
 }
 
 const TagCheckTreeItem = ({
@@ -20,7 +23,17 @@ const TagCheckTreeItem = ({
   onToggle,
   collapsedIds,
   onToggleExpand,
+  revealedTagId,
 }: TagCheckTreeItemProps) => {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const isRevealed = tag.tagId === revealedTagId;
+
+  useEffect(() => {
+    if (isRevealed) {
+      rowRef.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [isRevealed]);
+
   const hasChildren = tag.children.length > 0;
   const isExpanded = !collapsedIds.has(tag.tagId);
   const isChecked = selectedIds.has(tag.tagId);
@@ -35,7 +48,7 @@ const TagCheckTreeItem = ({
 
   return (
     <TreeLine.Item>
-      <div className={styles.row}>
+      <div ref={rowRef} className={styles.row}>
         {hasChildren && (
           <button
             type="button"
@@ -80,6 +93,7 @@ const TagCheckTreeItem = ({
                   onToggle={onToggle}
                   collapsedIds={collapsedIds}
                   onToggleExpand={onToggleExpand}
+                  revealedTagId={revealedTagId}
                 />
               ))}
             </TreeLine.Branch>

@@ -19,6 +19,7 @@ type TagPopoverProps = Omit<TagInputFieldProps, 'onRemoveTag'> & {
   onSelectParent: (tagId: number) => void;
   tagTree?: TreeNode<TagNode>;
   onToggleTag: (tagId: number) => void;
+  revealedTagId?: number;
   onClose: () => void;
 };
 
@@ -49,7 +50,9 @@ const TagPopover = (props: TagPopoverProps) => {
     };
   }, [props.isOpen]);
 
-  const isCreating = props.value.trim() !== '' || props.hasNoParentTags;
+  const isCreating =
+    (props.value.trim() !== '' && props.revealedTagId === undefined) ||
+    props.hasNoParentTags;
 
   const handleCreateClick = () => {
     if (props.onEnter(props.value)) {
@@ -104,6 +107,7 @@ const TagPopover = (props: TagPopoverProps) => {
                     tag={props.tagTree}
                     selectedIds={props.selectedTags.map((tag) => tag.tagId)}
                     onToggle={props.onToggleTag}
+                    revealedTagId={props.revealedTagId}
                   />
                 </div>
               </div>

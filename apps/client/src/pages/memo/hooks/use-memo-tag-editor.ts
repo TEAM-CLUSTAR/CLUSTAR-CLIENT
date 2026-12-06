@@ -50,14 +50,9 @@ export const useMemoTagEditor = ({
     useGetParentTags();
   const hasNoParentTags = isParentTagsLoaded && parentTags.length === 0;
   const { data: flatTags = [] } = useFlatTags();
+  const [tagInputValue, setTagInputValue] = useState('');
   const [activeParentId, setActiveParentId] = useState<number>();
   const [isTagLimitExceeded, setIsTagLimitExceeded] = useState(false);
-
-  const selectedParent =
-    parentTags.find((tag) => tag.tagId === activeParentId) ?? parentTags[0];
-  const { data: activeParentTree } = useGetChildTags(selectedParent?.tagId);
-  const activeParent =
-    activeParentTree ?? (selectedParent && { ...selectedParent, children: [] });
 
   const pendingPathKeysRef = useRef(new Set<string>());
   const tagListRef = useRef(tagList);
@@ -102,6 +97,41 @@ export const useMemoTagEditor = ({
     const parentId = flatTags.find((tag) => tag.tagId === tagId)?.parentId;
     return parentId == null ? tagId : findRootTagId(parentId);
   };
+
+  const findExistingTag = (rawName: string) => {
+    const path = resolveTagPath(rawName);
+    if (path.length === 0) {
+      return undefined;
+    }
+
+    if (path.length > 1) {
+      return findTagByPath(path);
+    }
+
+    const [name] = path;
+    return (
+      findTagByName(flatTags, name, null) ??
+      flatTags.find((tag) => tag.name.toLowerCase() === name.toLowerCase())
+    );
+  };
+
+  const handleTagInputChange = (value: string) => {
+    setTagInputValue(value);
+
+    const existingTag = findExistingTag(value);
+    if (existingTag) {
+      setActiveParentId(findRootTagId(existingTag.tagId));
+    }
+  };
+
+  const matchedTag = findExistingTag(tagInputValue);
+  const selectedParent =
+    flatTags.find((tag) => tag.tagId === activeParentId) ??
+    parentTags.find((tag) => tag.tagId === activeParentId) ??
+    parentTags[0];
+  const { data: activeParentTree } = useGetChildTags(selectedParent?.tagId);
+  const activeParent =
+    activeParentTree ?? (selectedParent && { ...selectedParent, children: [] });
 
   const createTagOrThrow = async (
     name: string,
@@ -160,14 +190,13 @@ export const useMemoTagEditor = ({
       return false;
     }
 
-    const existingTag = findTagByPath(path);
+    const existingTag = findExistingTag(rawName);
     if (existingTag) {
       if (tagList.some((tag) => tag.tagId === existingTag.tagId)) {
         return false;
       }
 
       addTagToMemo(existingTag);
-      setActiveParentId(findRootTagId(existingTag.tagId));
       return true;
     }
 
@@ -184,6 +213,9 @@ export const useMemoTagEditor = ({
     hasNoParentTags,
     activeParent,
     setActiveParentId,
+    tagInputValue,
+    handleTagInputChange,
+    matchedTag,
     handleToggleTag,
     handleCreateTag,
     isTagLimitExceeded,

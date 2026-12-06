@@ -10,9 +10,15 @@ interface TagCheckTreeProps {
   tag: TreeNode<TagNode>;
   selectedIds: number[];
   onToggle: (tagId: number) => void;
+  revealedTagId?: number;
 }
 
-const TagCheckTree = ({ tag, selectedIds, onToggle }: TagCheckTreeProps) => {
+const TagCheckTree = ({
+  tag,
+  selectedIds,
+  onToggle,
+  revealedTagId,
+}: TagCheckTreeProps) => {
   const [collapsedIds, setCollapsedIds] = useState<Set<number>>(new Set());
 
   const handleToggleExpand = (tagId: number) => {
@@ -35,6 +41,7 @@ const TagCheckTree = ({ tag, selectedIds, onToggle }: TagCheckTreeProps) => {
         onToggle={onToggle}
         collapsedIds={collapsedIds}
         onToggleExpand={handleToggleExpand}
+        revealedTagId={revealedTagId}
       />
     </TreeLine>
   );
