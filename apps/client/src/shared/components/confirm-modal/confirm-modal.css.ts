@@ -51,6 +51,7 @@ export const description = style({
   ...typography.body_md,
   color: color.text.secondary,
   wordBreak: 'break-word',
+  whiteSpace: 'pre-line',
 });
 
 export const buttonContainer = style({
