@@ -125,7 +125,9 @@ const MemoCard = ({
             {memo.remainingDays}일 후 삭제
           </span>
         ) : (
-          <time>{formatMonthDayOrFullDate(memo.createdAt)}</time>
+          <time dateTime={memo.createdAt}>
+            {formatMonthDayOrFullDate(memo.createdAt)}
+          </time>
         )}
       </div>
     </article>

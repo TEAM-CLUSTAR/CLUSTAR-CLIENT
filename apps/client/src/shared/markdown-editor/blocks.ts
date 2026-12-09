@@ -7,8 +7,10 @@ import {
   BLOCK_ATTRIBUTE,
   blocksToHtml,
   DEFAULT_BLOCK_TYPE,
+  findInlineInputStart,
   getInlineMarker,
   INLINE_TAGS,
+  inlineToHtml,
   isBlockType,
   isStandaloneBlock,
   parseMarkdown,
@@ -18,6 +20,7 @@ import {
 import {
   expandToWord,
   getSelectionRange,
+  placeCaretAt,
   placeCaretAtStart,
   toggleFormat,
 } from './selection';
@@ -31,6 +34,16 @@ const INLINE_LIKE_TAGS: ReadonlySet<string> = new Set([
   'A',
   'BR',
 ]);
+
+/**
+ * 서식을 막 씌운 직후 캐럿을 서식 바깥에 두기 위한 글자.
+ * 캐럿이 서식 끝에 붙어 있으면 브라우저가 다음 입력까지 서식 안에 넣기 때문에 쓴다.
+ * 문서 내용이 아니므로 마크다운으로 읽을 때 지운다.
+ */
+const CARET_ANCHOR = '\u200B';
+
+const stripCaretAnchor = (text: string): string =>
+  text.split(CARET_ANCHOR).join('');
 
 const TAG_CLASS_NAMES: TagClassNames = {
   paragraph: styles.paragraph,
@@ -65,7 +78,7 @@ const serializeChildren = (node: Node): string => {
 
 const serializeNode = (node: Node): string => {
   if (node.nodeType === Node.TEXT_NODE) {
-    return node.textContent ?? '';
+    return stripCaretAnchor(node.textContent ?? '');
   }
   if (node.nodeType !== Node.ELEMENT_NODE) {
     return '';
@@ -97,7 +110,7 @@ const readBlocks = (container: HTMLElement): Block[] => {
 
   for (const child of Array.from(container.childNodes)) {
     if (child.nodeType === Node.TEXT_NODE) {
-      const text = child.textContent ?? '';
+      const text = stripCaretAnchor(child.textContent ?? '');
       if (text.trim().length > 0) {
         blocks.push({ type: DEFAULT_BLOCK_TYPE, text });
       }
@@ -165,6 +178,66 @@ export const toggleInline = (
   }
 
   toggleFormat(block, range, tagName);
+
+  return true;
+};
+
+const findTextCaret = (
+  range: Range,
+): { textNode: Text; offset: number } | null => {
+  const { startContainer, startOffset } = range;
+  if (startContainer instanceof Text) {
+    return { textNode: startContainer, offset: startOffset };
+  }
+
+  const previous = startContainer.childNodes[startOffset - 1];
+
+  return previous instanceof Text
+    ? { textNode: previous, offset: previous.length }
+    : null;
+};
+
+/**
+ * 닫는 마커를 친 순간 `**굵게**`를 서식으로 바꾼다. 한 텍스트 노드 안에서만 본다.
+ * pendingKey는 아직 DOM에 들어가지 않은 닫는 마커 글자다.
+ */
+export const applyInlineInputRule = (
+  container: HTMLElement,
+  pendingKey: string,
+): boolean => {
+  const range = getSelectionRange(container);
+  if (range === null || !range.collapsed) {
+    return false;
+  }
+
+  const caret = findTextCaret(range);
+  if (caret === null || caret.textNode.parentElement?.closest('code')) {
+    return false;
+  }
+
+  const { textNode, offset } = caret;
+  const typed = textNode.data.slice(0, offset) + pendingKey;
+  const start = findInlineInputStart(typed);
+  if (start === null) {
+    return false;
+  }
+
+  const formatted = document.createElement('template');
+  formatted.innerHTML = inlineToHtml(
+    stripCaretAnchor(typed.slice(start)),
+    TAG_CLASS_NAMES,
+  );
+  const textBefore = typed.slice(0, start);
+  const anchor = document.createTextNode(
+    CARET_ANCHOR + textNode.data.slice(offset),
+  );
+
+  textNode.replaceWith(
+    ...(textBefore.length > 0 ? [textBefore] : []),
+    ...Array.from(formatted.content.childNodes),
+    anchor,
+  );
+  placeCaretAt(anchor, CARET_ANCHOR.length);
 
   return true;
 };

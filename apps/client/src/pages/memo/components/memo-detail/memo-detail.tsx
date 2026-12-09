@@ -1,4 +1,4 @@
-import { ChangeEvent, ReactNode, useRef, useState } from 'react';
+import { ChangeEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import TagPopover from '@features/tag-popover/tag-popover';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -23,7 +23,9 @@ import File from '../file/file';
 import * as styles from './memo-detail.css';
 
 interface MemoDetailProps {
-  memoId: number;
+  /** 아직 서버에 만들어지지 않은 새 메모면 null */
+  memoId: number | null;
+  onMemoCreated: (memoId: number, title: string) => void;
   onDeleteMemo: () => void;
   onTitleChange: (title: string) => void;
   defaultTagPopoverOpen?: boolean;
@@ -31,6 +33,7 @@ interface MemoDetailProps {
 
 const MemoDetail = ({
   memoId,
+  onMemoCreated,
   onDeleteMemo,
   onTitleChange,
   defaultTagPopoverOpen = false,
@@ -43,10 +46,18 @@ const MemoDetail = ({
     select: toMemoDetail,
   });
 
-  const { memo, lastSavedDate, editMemo } = useMemoAutoSave({
+  const { memo, savedMemoId, hasDraft, editMemo } = useMemoAutoSave({
     memoId,
     savedMemo: memoData,
   });
+
+  useEffect(() => {
+    if (savedMemoId !== null && savedMemoId !== memoId) {
+      onMemoCreated(savedMemoId, memo.title);
+    }
+  }, [savedMemoId, memoId, memo.title, onMemoCreated]);
+
+  const [openedAt] = useState(() => new Date().toISOString());
 
   const { attachFiles } = useMemoAttachments();
 
@@ -79,6 +90,8 @@ const MemoDetail = ({
   const [tagInputValue, setTagInputValue] = useState('');
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const { title, content, images, files, tagList } = memo;
+  const createdAt = memoData?.createdAt ?? openedAt;
+  const isSavedMemo = memoId !== null;
   const {
     parentTags,
     hasNoParentTags,
@@ -119,13 +132,20 @@ const MemoDetail = ({
   };
 
   const handleConfirmDelete = () => {
+    if (memoId === null) {
+      return;
+    }
+
     deleteMemo(memoId);
     onDeleteMemo();
   };
 
   // 기존 메모를 다 받아오기 전에 편집하지 못하도록 가드.
   // TODO: 디자인이 나오면 스켈레톤으로 교체.
-  if (memoData === undefined) {
+  const isWaitingForSavedMemo =
+    memoId !== null && memoData === undefined && !hasDraft;
+
+  if (isWaitingForSavedMemo) {
     return <div className={styles.root} aria-busy="true" />;
   }
 
@@ -230,8 +250,8 @@ const MemoDetail = ({
 
         {/* footer 섹션 */}
         <div className={styles.footer}>
-          <time className={styles.date}>
-            {formatFullDate(lastSavedDate ?? new Date().toISOString())}
+          <time className={styles.date} dateTime={createdAt}>
+            {formatFullDate(createdAt)}
           </time>
           <Divider />
 
@@ -269,9 +289,14 @@ const MemoDetail = ({
             <button
               className={styles.iconButton}
               type="button"
+              disabled={!isSavedMemo}
               onClick={() => setIsDeleteModalOpen(true)}
             >
-              <Icon name="ic_trash" size={24} color="primary" />
+              <Icon
+                name="ic_trash"
+                size={24}
+                color={isSavedMemo ? 'primary' : 'disabled'}
+              />
             </button>
           </HoverTooltip>
         </div>
