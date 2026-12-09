@@ -2,13 +2,10 @@ import {
   createBrowserRouter,
   type LoaderFunctionArgs,
   redirect,
-  replace,
 } from 'react-router';
 
 import LoginCallbackPage from '@pages/login-callback/login-callback-page';
-import { postMemo } from '@pages/memo/apis/queries';
 
-import { getSession } from '@shared/auth/session';
 import ErrorFallback from '@shared/components/error-fallback/error-fallback';
 import NotFound from '@shared/components/not-found/not-found';
 
@@ -20,21 +17,6 @@ import DashboardRoute from './routes/dashboard-route';
 import MemoWorkspaceRoute from './routes/memo-workspace-route';
 import PrivateRoute from './routes/private-route';
 import RootRoute from './routes/root-route';
-
-const createMemoLoader = async () => {
-  if (getSession().status !== 'authenticated') {
-    return redirect(PATH.LOGIN);
-  }
-
-  const response = await postMemo({ title: '', content: '' });
-  const memoId = response.data?.memoId;
-
-  if (memoId === undefined) {
-    throw new Error('메모 생성 응답에 memoId가 없어요.');
-  }
-
-  return replace(`${PATH.MEMOS}/${memoId}`);
-};
 
 export const router = createBrowserRouter([
   {
@@ -81,7 +63,7 @@ export const router = createBrowserRouter([
                     path: PATH.MEMOS,
                     children: [
                       { index: true, Component: MemosPage },
-                      { path: 'new', loader: createMemoLoader },
+                      { path: 'new', Component: MemoPage },
                       { path: ':memoId', Component: MemoPage },
                     ],
                   },

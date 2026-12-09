@@ -8,9 +8,10 @@ import {
   toMemoDetail,
   useGetMemo as memoDetailQuery,
   usePatchMemo,
+  usePostMemo,
 } from '../apis/queries';
 import { MEMO_KEY } from '../apis/query-key';
-import { PatchMemoRequestBody } from '../apis/type';
+import { PatchMemoRequestBody, PostMemoRequestBody } from '../apis/type';
 
 const AUTO_SAVE_DELAY_MS = 1000;
 
@@ -30,11 +31,13 @@ const EMPTY_MEMO: MemoType = {
 };
 
 interface UseMemoAutoSaveParams {
-  memoId: number;
+  /** 아직 서버에 만들어지지 않은 새 메모면 null */
+  memoId: number | null;
   savedMemo: MemoType | undefined;
 }
 
 type SaveResult = {
+  savedMemoId: number;
   savedAttachments: Pick<MemoType, 'images' | 'files'> | null;
 };
 
@@ -42,6 +45,29 @@ const toMemoBody = (memo: MemoType) => ({
   title: memo.title,
   content: memo.content,
   tagNames: memo.tagList.map((tag) => tag.name),
+});
+
+/** 제목·본문·태그·첨부가 모두 비어 있으면(placeholder만 보이는 상태) 새 메모를 만들지 않음 */
+const hasContent = (memo: MemoType) =>
+  memo.title !== '' ||
+  memo.content !== '' ||
+  memo.tagList.length > 0 ||
+  memo.images.length > 0 ||
+  memo.files.length > 0;
+
+/** 새 메모의 첨부는 모두 방금 올린 것이라 s3Key로만 보냄 */
+const toCreateRequest = (memo: MemoType): PostMemoRequestBody => ({
+  ...toMemoBody(memo),
+  images: memo.images.flatMap((image, index) =>
+    image.status === 'uploaded'
+      ? [{ s3Key: image.s3Key, imageName: image.imageName, priority: index }]
+      : [],
+  ),
+  files: memo.files.flatMap((file, index) =>
+    file.status === 'uploaded'
+      ? [{ s3Key: file.s3Key, fileName: file.fileName, priority: index }]
+      : [],
+  ),
 });
 
 /**
@@ -79,9 +105,13 @@ export const useMemoAutoSave = ({
   savedMemo,
 }: UseMemoAutoSaveParams) => {
   const queryClient = useQueryClient();
+  const postMemo = useMutation(usePostMemo());
   const patchMemo = useMutation(usePatchMemo());
 
   const [draft, setDraft] = useState<MemoType | null>(null);
+  const [savedMemoId, setSavedMemoId] = useState(memoId);
+  // 저장은 한 줄로 차례대로 실행되므로, 실행 시점에 이 값을 읽으면 새 메모를 두 번 만들지 않음
+  const savedMemoIdRef = useRef(memoId);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingSaveRef = useRef<(() => void) | null>(null);
 
@@ -90,7 +120,7 @@ export const useMemoAutoSave = ({
    */
   const readSavedAttachments = async (
     memoToSave: MemoType,
-    savedMemoId: number,
+    targetMemoId: number,
   ) => {
     if (!hasUploadedAttachment(memoToSave)) {
       return null;
@@ -98,7 +128,7 @@ export const useMemoAutoSave = ({
 
     const savedDetail = toMemoDetail(
       await queryClient.fetchQuery({
-        ...memoDetailQuery(savedMemoId),
+        ...memoDetailQuery(targetMemoId),
         staleTime: 0,
       }),
     );
@@ -106,21 +136,52 @@ export const useMemoAutoSave = ({
     return { images: savedDetail.images, files: savedDetail.files };
   };
 
+  const createMemo = async (memoToSave: MemoType) => {
+    const createdMemo = readSavedMemo(
+      await postMemo.mutateAsync(toCreateRequest(memoToSave)),
+    );
+    savedMemoIdRef.current = createdMemo.memoId;
+
+    return createdMemo.memoId;
+  };
+
+  const updateMemo = async (memoToSave: MemoType, targetMemoId: number) => {
+    readSavedMemo(
+      await patchMemo.mutateAsync({
+        memoId: targetMemoId,
+        body: toUpdateRequest(memoToSave),
+      }),
+    );
+
+    return targetMemoId;
+  };
+
   const saveMemo = useMutation({
     scope: AUTO_SAVE_SCOPE,
-    mutationFn: async (memoToSave: MemoType): Promise<SaveResult> => {
-      readSavedMemo(
-        await patchMemo.mutateAsync({
-          memoId,
-          body: toUpdateRequest(memoToSave),
-        }),
-      );
+    mutationFn: async (memoToSave: MemoType): Promise<SaveResult | null> => {
+      const existingMemoId = savedMemoIdRef.current;
+
+      if (existingMemoId === null && !hasContent(memoToSave)) {
+        return null;
+      }
+
+      const targetMemoId =
+        existingMemoId === null
+          ? await createMemo(memoToSave)
+          : await updateMemo(memoToSave, existingMemoId);
 
       return {
-        savedAttachments: await readSavedAttachments(memoToSave, memoId),
+        savedMemoId: targetMemoId,
+        savedAttachments: await readSavedAttachments(memoToSave, targetMemoId),
       };
     },
     onSuccess: (result) => {
+      if (result === null) {
+        return;
+      }
+
+      setSavedMemoId(result.savedMemoId);
+
       if (result.savedAttachments !== null) {
         setDraft((previousDraft) =>
           previousDraft === null
@@ -134,7 +195,7 @@ export const useMemoAutoSave = ({
         refetchType: 'none',
       });
       queryClient.invalidateQueries({
-        queryKey: MEMO_KEY.GET(memoId),
+        queryKey: MEMO_KEY.GET(result.savedMemoId),
       });
     },
   });
@@ -176,6 +237,8 @@ export const useMemoAutoSave = ({
 
   return {
     memo,
+    savedMemoId,
+    hasDraft: draft !== null,
     editMemo,
     saveError: saveMemo.error,
   };
