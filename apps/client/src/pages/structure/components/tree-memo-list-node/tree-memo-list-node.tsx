@@ -2,8 +2,6 @@ import { memo } from 'react';
 import type { Node, NodeProps } from '@xyflow/react';
 import { Handle, Position } from '@xyflow/react';
 
-import { getTagColor } from '@cds/ui';
-
 import { StructureMemoTypes } from '@shared/types/memo-info-type';
 
 import TreeMemo from './components/tree-memo/tree-memo';
@@ -23,8 +21,7 @@ const TreeMemoListNode = ({
   data,
   isConnectable,
 }: NodeProps<TreeMemoListNodeDataTypes>) => {
-  const { tagName, tagColor, memos } = data;
-  const { backgroundColor, textColor } = getTagColor(tagColor);
+  const { tagName, memos } = data;
 
   return (
     <div>
@@ -34,12 +31,9 @@ const TreeMemoListNode = ({
         position={Position.Top}
         isConnectable={isConnectable}
         className={styles.handle}
-        style={{ backgroundColor, border: `2px solid ${textColor}` }}
       />
-      <div className={styles.container} style={{ backgroundColor }}>
-        <span className={styles.title} style={{ color: textColor }}>
-          {tagName}
-        </span>
+      <div className={styles.container}>
+        <span className={styles.title}>{tagName}</span>
         <div className={styles.memosContainer}>
           {memos.map((memo) => (
             <TreeMemo key={memo.memoId} memo={memo} />

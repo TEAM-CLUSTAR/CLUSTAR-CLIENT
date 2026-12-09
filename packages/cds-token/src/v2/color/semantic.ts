@@ -33,7 +33,7 @@ export const color = {
     inverse: primitiveColor.brand_neutral_0,
     on_brand: primitiveColor.brand_neutral_0,
     brand: primitiveColor.brand_blue_50,
-    danger: primitiveColor.various_red_70,
+    danger: primitiveColor.various_red_60,
     warning: primitiveColor.various_orange_70,
   },
 

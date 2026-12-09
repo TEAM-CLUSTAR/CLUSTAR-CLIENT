@@ -21,7 +21,7 @@ const meta: Meta<typeof Button> = {
     variant: {
       description: '버튼 스타일',
       control: 'select',
-      options: ['primary', 'secondary', 'ghost', 'danger'],
+      options: ['primary', 'secondary', 'ghost', 'ghost_danger', 'danger'],
     },
     fullWidth: {
       description: '부모 너비를 꽉 채움 (Figma Fill container)',
@@ -68,7 +68,13 @@ export const FullWidth: Story = {
   ],
 };
 
-const VARIANTS = ['primary', 'secondary', 'ghost', 'danger'] as const;
+const VARIANTS = [
+  'primary',
+  'secondary',
+  'ghost',
+  'ghost_danger',
+  'danger',
+] as const;
 const SIZES = ['sm', 'md'] as const;
 
 export const AllVariants: Story = {

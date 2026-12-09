@@ -41,6 +41,7 @@ const AiPanelChat = ({
               key={message.id}
               ref={(element) => setAnswerRef(message.id, element)}
               content={message.text}
+              option={message.option}
               usedMemosCount={message.memoIds?.length ?? 0}
               onRegenerate={() => onRegenerate(message.id)}
               onSaveToMemo={() => onSaveToMemo(message.id)}

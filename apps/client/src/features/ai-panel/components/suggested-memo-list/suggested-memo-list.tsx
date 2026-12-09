@@ -78,6 +78,7 @@ const SuggestedMemoItem = ({
   onOpenMemo,
 }: SuggestedMemoItemProps) => {
   const { title, isSelected } = memo;
+  const memoTitle = title || '제목 없음';
 
   const handleToggleMemo = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -89,18 +90,18 @@ const SuggestedMemoItem = ({
       <button
         type="button"
         className={styles.openMemo}
-        aria-label={`${title} 메모 열기`}
+        aria-label={`${memoTitle} 메모 열기`}
         onClick={onOpenMemo}
       >
         <Icon name="ic_memo" size={24} color="primary" />
-        <span className={styles.memo}>{title}</span>
+        <span className={styles.memo}>{memoTitle}</span>
       </button>
       <button
         type="button"
         aria-label={
           isSelected
-            ? `${title} 추천 메모 선택 해제`
-            : `${title} 추천 메모 추가`
+            ? `${memoTitle} 추천 메모 선택 해제`
+            : `${memoTitle} 추천 메모 추가`
         }
         aria-pressed={isSelected}
         className={styles.addMemo({ isSelected })}

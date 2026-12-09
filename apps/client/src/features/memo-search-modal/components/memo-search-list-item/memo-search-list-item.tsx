@@ -38,7 +38,7 @@ const MemoSearchListItem = ({ memo, onClickMemo }: MemoSearchListItemProps) => {
                 color="primary"
                 className={styles.memoIcon}
               />
-              <strong className={styles.title}>{title}</strong>
+              <strong className={styles.title}>{title || '제목 없음'}</strong>
             </div>
             <div className={styles.tagList}>
               {visibleTags.map((tag) => (

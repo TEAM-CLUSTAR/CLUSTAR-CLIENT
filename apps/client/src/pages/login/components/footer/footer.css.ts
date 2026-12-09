@@ -1,6 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
-import { color, spacing } from '@cds/token/v2';
+import { color, spacing, typography } from '@cds/token/v2';
 
 export const container = style({
   position: 'relative',
@@ -12,11 +12,8 @@ export const container = style({
   paddingBottom: '4.2rem',
 });
 
-// TODO: Figma에서 v2 typography 미적용 (12px Regular, line-height normal)
 const footerText = style({
-  fontSize: '1.2rem',
-  fontWeight: 400,
-  lineHeight: 'normal',
+  ...typography.label_sm,
   color: color.text.secondary,
 });
 
