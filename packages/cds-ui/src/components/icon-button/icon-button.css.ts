@@ -18,7 +18,7 @@ export const tooltip = style({
   pointerEvents: 'none',
 
   selectors: {
-    [`${container}:hover &, ${container}:focus-within &`]: {
+    [`${container}:hover &, ${container}:has(:focus-visible) &`]: {
       display: 'block',
     },
   },

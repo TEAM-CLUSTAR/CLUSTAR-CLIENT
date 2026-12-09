@@ -68,6 +68,14 @@ export const button = recipe({
           [`${ENABLED}:active`]: { backgroundColor: color.bg.pressed },
         },
       },
+      ghost_danger: {
+        backgroundColor: 'transparent',
+        color: color.text.danger,
+        selectors: {
+          [`${ENABLED}:hover`]: { backgroundColor: color.bg.hover },
+          [`${ENABLED}:active`]: { backgroundColor: color.bg.pressed },
+        },
+      },
       danger: {
         backgroundColor: color.bg.danger,
         color: color.text.on_brand,

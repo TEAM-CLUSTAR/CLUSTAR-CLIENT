@@ -11,11 +11,11 @@ const SelectedMemo = ({ title, onRemove }: SelectedMemoProps) => {
   return (
     <div className={styles.container}>
       <Icon name="ic_memo" size={24} />
-      <span className={styles.title}>{title}</span>
+      <span className={styles.title}>{title || '제목 없음'}</span>
       <button
         type="button"
         onClick={onRemove}
-        aria-label={`${title} 메모 선택 해제`}
+        aria-label={`${title || '제목 없음'} 메모 선택 해제`}
       >
         <Icon name="ic_delete" size={20} />
       </button>

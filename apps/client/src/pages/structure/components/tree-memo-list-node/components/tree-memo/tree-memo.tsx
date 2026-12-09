@@ -1,7 +1,5 @@
 import { useState } from 'react';
 
-import { getTagColor } from '@cds/ui';
-
 import { StructureMemoTypes } from '@shared/types/memo-info-type';
 
 import DetailModal from '../detail-modal/detail-modal';
@@ -26,14 +24,13 @@ const DEFAULT_MEMO_DETAIL: SelectedMemoTypes = {
 };
 
 const TreeMemo = ({ memo }: TreeMemoProps) => {
-  const { memoId, title, content, tagList } = memo;
+  const { memoId, title, content } = memo;
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { data: memoDetail = DEFAULT_MEMO_DETAIL } = useDetailMemo({
     memoId,
     enabled: isModalOpen,
   });
-  const { textColor } = getTagColor(tagList[0]?.color);
 
   const handleModalOpenChange = (open: boolean) => {
     setIsModalOpen(open);
@@ -49,7 +46,6 @@ const TreeMemo = ({ memo }: TreeMemoProps) => {
       <button
         type="button"
         className={styles.container}
-        style={{ borderLeft: `3.5px solid ${textColor}` }}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();

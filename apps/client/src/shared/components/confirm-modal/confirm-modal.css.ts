@@ -6,7 +6,7 @@ export const container = style({
   display: 'flex',
   flexDirection: 'column',
   gap: spacing[24],
-  width: '36rem',
+  width: '40rem',
   padding: spacing[24],
   borderRadius: radius.xl,
   backgroundColor: color.bg.elevated,

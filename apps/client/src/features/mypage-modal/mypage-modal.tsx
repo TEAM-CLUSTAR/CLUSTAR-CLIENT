@@ -102,7 +102,7 @@ const MypageModal = ({ open, onOpenChange }: MypageModalProps) => {
               </div>
               <Button
                 size="sm"
-                variant="danger"
+                variant="ghost_danger"
                 onClick={handleOpenWithdrawConfirm}
               >
                 탈퇴하기

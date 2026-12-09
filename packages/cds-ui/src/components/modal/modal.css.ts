@@ -1,5 +1,7 @@
 import { keyframes, style } from '@vanilla-extract/css';
 
+import { color } from '@cds/token/v2';
+
 import { themeVars } from '../../styles';
 
 const contentShow = keyframes({
@@ -31,7 +33,7 @@ const opacityHide = keyframes({
 export const overlay = style({
   position: 'fixed',
   inset: 0,
-  backgroundColor: themeVars.color.opacity35,
+  backgroundColor: color.bg.overlay,
 
   zIndex: themeVars.zIndex.modalOverlay,
   selectors: {

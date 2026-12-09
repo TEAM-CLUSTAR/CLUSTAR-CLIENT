@@ -76,6 +76,10 @@ export const infoLink = style({
   textUnderlinePosition: 'from-font',
 });
 
+export const googleButtonText = style({
+  flex: 1,
+});
+
 export const googleLogo = style({
   display: 'block',
   width: '2rem',

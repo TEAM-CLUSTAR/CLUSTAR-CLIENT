@@ -30,6 +30,7 @@ export const MEMO_SEARCH_QUERY_OPTIONS = {
     queryOptions({
       queryKey: MEMO_SEARCH_QUERY_KEY.RECENT_VIEWED(),
       queryFn: getRecentViewedMemos,
+      staleTime: 0,
     }),
   SEARCH: (query: string) =>
     queryOptions({
