@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import type { Block } from './markdown';
 import {
   blocksToHtml,
+  findInlineInputStart,
   getNextBlockType,
   inlineToHtml,
   isBlockType,
@@ -189,6 +190,38 @@ describe('인라인 → HTML', () => {
     expect(inlineToHtml('**<b>x</b>**')).toBe(
       '<strong>&lt;b&gt;x&lt;/b&gt;</strong>',
     );
+  });
+});
+
+describe('밑줄 굵게', () => {
+  it('__굵게__도 굵게로 그린다', () => {
+    expect(inlineToHtml('__굵게__')).toBe('<strong>굵게</strong>');
+    expect(inlineToHtml('안녕 __굵게__ 하세요')).toBe(
+      '안녕 <strong>굵게</strong> 하세요',
+    );
+  });
+
+  it('단어 안의 밑줄은 강조가 아니다', () => {
+    expect(inlineToHtml('snake__case__name')).toBe('snake__case__name');
+  });
+});
+
+describe('인라인 입력 규칙', () => {
+  it('닫는 마커까지 치면 문법이 시작하는 위치를 준다', () => {
+    expect(findInlineInputStart('**굵게**')).toBe(0);
+    expect(findInlineInputStart('안녕 __굵게__')).toBe(3);
+    expect(findInlineInputStart('안녕 *기울임*')).toBe(3);
+    expect(findInlineInputStart('`코드`')).toBe(0);
+  });
+
+  it('굵게를 닫는 중간의 별표 하나로는 기울임이 되지 않는다', () => {
+    expect(findInlineInputStart('**굵게*')).toBeNull();
+  });
+
+  it('닫히지 않았거나 마커로 끝나지 않으면 발동하지 않는다', () => {
+    expect(findInlineInputStart('**굵게')).toBeNull();
+    expect(findInlineInputStart('**굵게** 뒤')).toBeNull();
+    expect(findInlineInputStart('snake__case__')).toBeNull();
   });
 });
 

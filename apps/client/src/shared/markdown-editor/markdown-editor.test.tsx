@@ -303,6 +303,59 @@ const selectText = (node: Node, start: number, end: number) => {
 const pressFormatShortcut = (editor: HTMLElement, key: string) =>
   fireEvent.keyDown(editor, { key, metaKey: true, ctrlKey: true });
 
+describe('인라인 입력 규칙', () => {
+  it('닫는 별표를 치는 순간 굵게가 되고 마크다운은 그대로 남는다', () => {
+    const changes: string[] = [];
+    const Harness = () => {
+      const [value, setValue] = useState('');
+
+      return (
+        <MarkdownEditor
+          value={value}
+          onChange={(next) => {
+            changes.push(next);
+            setValue(next);
+          }}
+        >
+          <MarkdownEditor.Input />
+        </MarkdownEditor>
+      );
+    };
+    render(<Harness />);
+    const editor = screen.getByRole('textbox');
+
+    typeText(editor, '안녕 **굵게*');
+    const event = fireEvent.keyDown(editor, { key: '*' });
+
+    expect(event).toBe(false);
+    expect(structure(editor).replace(/\u200B/g, '')).toBe(
+      '<p data-block="paragraph">안녕 <strong>굵게</strong></p>',
+    );
+    expect(changes[changes.length - 1]).toBe('안녕 **굵게**');
+  });
+
+  it('밑줄 두 개로도 굵게가 된다', () => {
+    const editor = renderEditor('');
+
+    typeText(editor, '__굵게_');
+    fireEvent.keyDown(editor, { key: '_' });
+
+    expect(structure(editor).replace(/\u200B/g, '')).toBe(
+      '<p data-block="paragraph"><strong>굵게</strong></p>',
+    );
+  });
+
+  it('다음 입력은 서식 바깥에 들어가도록 캐럿을 옮긴다', () => {
+    const editor = renderEditor('');
+
+    typeText(editor, '**굵게*');
+    fireEvent.keyDown(editor, { key: '*' });
+
+    const caret = window.getSelection()?.getRangeAt(0).startContainer;
+    expect(caret?.parentElement?.tagName).toBe('P');
+  });
+});
+
 describe('인라인 서식', () => {
   it('선택한 부분만 굵어진다', () => {
     const editor = renderEditor('가나다');
