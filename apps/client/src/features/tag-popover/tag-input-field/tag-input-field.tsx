@@ -8,15 +8,15 @@ import { TagNode } from '@shared/apis/tag/type';
 import * as styles from './tag-input-field.css';
 
 const MAX_TAG_DEPTH = 3;
-const MAX_TAG_NAME_LENGTH = 10;
+const MAX_TAG_NAME_LENGTH = 20;
 
 export interface TagInputFieldProps {
   selectedTags: TagNode[];
   onRemoveTag: (tagId: number) => void;
   isOpen: boolean;
   onFocus: () => void;
-  onEnter?: (value: string) => boolean;
-  value?: string;
+  onEnter: (value: string) => boolean;
+  value: string;
   onChange: (value: string) => void;
 }
 
@@ -26,7 +26,7 @@ const TagInputField = ({
   isOpen,
   onFocus,
   onEnter,
-  value = '',
+  value,
   onChange,
 }: TagInputFieldProps) => {
   const inputId = useId();
@@ -56,7 +56,7 @@ const TagInputField = ({
 
     if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
 
-    if (!onEnter?.(event.currentTarget.value)) return;
+    if (!onEnter(event.currentTarget.value)) return;
 
     onChange('');
     event.currentTarget.blur();

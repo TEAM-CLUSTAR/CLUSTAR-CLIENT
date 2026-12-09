@@ -87,7 +87,6 @@ const MemoDetail = ({
   const [isTagPopoverOpen, setIsTagPopoverOpen] = useState(
     defaultTagPopoverOpen,
   );
-  const [tagInputValue, setTagInputValue] = useState('');
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const { title, content, images, files, tagList } = memo;
   const createdAt = memoData?.createdAt ?? openedAt;
@@ -97,6 +96,9 @@ const MemoDetail = ({
     hasNoParentTags,
     activeParent,
     setActiveParentId,
+    tagInputValue,
+    handleTagInputChange,
+    matchedTag,
     handleToggleTag,
     handleCreateTag,
     isTagLimitExceeded,
@@ -156,42 +158,21 @@ const MemoDetail = ({
           <div className={styles.bodyGroup}>
             <div className={styles.contentGroup}>
               {/* 태그 선택 섹션 */}
-              {tagInputValue.trim() !== '' || hasNoParentTags ? (
-                <TagPopover
-                  mode="create"
-                  selectedTags={tagList}
-                  onRemoveTag={handleToggleTag}
-                  isOpen={isTagPopoverOpen}
-                  onFocus={() => setIsTagPopoverOpen(true)}
-                  onEnter={handleCreateTag}
-                  value={tagInputValue}
-                  onChange={setTagInputValue}
-                  newTagName={tagInputValue}
-                  onCreate={() => {
-                    const created = handleCreateTag(tagInputValue);
-                    if (created) setTagInputValue('');
-                  }}
-                  onClose={() => setIsTagPopoverOpen(false)}
-                />
-              ) : (
-                activeParent && (
-                  <TagPopover
-                    mode="browse"
-                    selectedTags={tagList}
-                    onRemoveTag={handleToggleTag}
-                    isOpen={isTagPopoverOpen}
-                    onFocus={() => setIsTagPopoverOpen(true)}
-                    onChange={setTagInputValue}
-                    parentTags={parentTags}
-                    selectedParentId={activeParent.tagId}
-                    onSelectParent={setActiveParentId}
-                    tagTree={activeParent}
-                    selectedIds={tagList.map((tag) => tag.tagId)}
-                    onToggleTag={handleToggleTag}
-                    onClose={() => setIsTagPopoverOpen(false)}
-                  />
-                )
-              )}
+              <TagPopover
+                selectedTags={tagList}
+                isOpen={isTagPopoverOpen}
+                onFocus={() => setIsTagPopoverOpen(true)}
+                onEnter={handleCreateTag}
+                value={tagInputValue}
+                onChange={handleTagInputChange}
+                parentTags={parentTags}
+                hasNoParentTags={hasNoParentTags}
+                onSelectParent={setActiveParentId}
+                tagTree={activeParent}
+                onToggleTag={handleToggleTag}
+                revealedTagId={matchedTag?.tagId}
+                onClose={() => setIsTagPopoverOpen(false)}
+              />
 
               {/* 제목 섹션 */}
               <input

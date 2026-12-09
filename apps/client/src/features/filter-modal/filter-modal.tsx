@@ -96,6 +96,7 @@ const FilterModal = ({
               {activeRoot && (
                 <div className={styles.treeScroll}>
                   <TagCheckTree
+                    key={activeRoot.tagId}
                     tag={activeRoot}
                     selectedIds={selectedIds}
                     onToggle={handleToggle}
