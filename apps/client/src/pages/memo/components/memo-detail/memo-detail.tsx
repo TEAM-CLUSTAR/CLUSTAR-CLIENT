@@ -43,7 +43,7 @@ const MemoDetail = ({
     select: toMemoDetail,
   });
 
-  const { memo, lastSavedDate, editMemo } = useMemoAutoSave({
+  const { memo, editMemo } = useMemoAutoSave({
     memoId,
     savedMemo: memoData,
   });
@@ -78,7 +78,7 @@ const MemoDetail = ({
   );
   const [tagInputValue, setTagInputValue] = useState('');
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const { title, content, images, files, tagList } = memo;
+  const { title, content, images, files, tagList, createdAt } = memo;
   const {
     parentTags,
     hasNoParentTags,
@@ -230,8 +230,9 @@ const MemoDetail = ({
 
         {/* footer 섹션 */}
         <div className={styles.footer}>
-          <time className={styles.date}>
-            {formatFullDate(lastSavedDate ?? new Date().toISOString())}
+          {/* 메모는 생성일만 표시하고, 수정해도 바뀌지 않음 */}
+          <time className={styles.date} dateTime={createdAt}>
+            {formatFullDate(createdAt)}
           </time>
           <Divider />
 

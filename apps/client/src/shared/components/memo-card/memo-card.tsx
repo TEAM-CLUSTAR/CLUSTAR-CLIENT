@@ -13,7 +13,7 @@ import * as styles from './memo-card.css';
 type MemoCardData = {
   title: string;
   content: string;
-  updatedAt: string;
+  createdAt: string;
   remainingDays?: number | null;
   tagList: components['schemas']['TagResponse'][];
   fileCount: number;
@@ -125,7 +125,9 @@ const MemoCard = ({
             {memo.remainingDays}일 후 삭제
           </span>
         ) : (
-          <time>{formatMonthDayOrFullDate(memo.updatedAt)}</time>
+          <time dateTime={memo.createdAt}>
+            {formatMonthDayOrFullDate(memo.createdAt)}
+          </time>
         )}
       </div>
     </article>

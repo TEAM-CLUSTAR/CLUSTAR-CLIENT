@@ -35,7 +35,6 @@ interface UseMemoAutoSaveParams {
 }
 
 type SaveResult = {
-  lastSavedDate: string;
   savedAttachments: Pick<MemoType, 'images' | 'files'> | null;
 };
 
@@ -110,7 +109,7 @@ export const useMemoAutoSave = ({
   const saveMemo = useMutation({
     scope: AUTO_SAVE_SCOPE,
     mutationFn: async (memoToSave: MemoType): Promise<SaveResult> => {
-      const updatedMemo = readSavedMemo(
+      readSavedMemo(
         await patchMemo.mutateAsync({
           memoId,
           body: toUpdateRequest(memoToSave),
@@ -118,7 +117,6 @@ export const useMemoAutoSave = ({
       );
 
       return {
-        lastSavedDate: updatedMemo.updatedAt,
         savedAttachments: await readSavedAttachments(memoToSave, memoId),
       };
     },
@@ -142,9 +140,6 @@ export const useMemoAutoSave = ({
   });
 
   const memo = draft ?? savedMemo ?? EMPTY_MEMO;
-
-  const lastSavedDate =
-    saveMemo.data?.lastSavedDate ?? savedMemo?.updatedAt ?? null;
 
   const scheduleAutoSave = (nextMemo: MemoType) => {
     if (saveTimerRef.current !== null) {
@@ -181,7 +176,6 @@ export const useMemoAutoSave = ({
 
   return {
     memo,
-    lastSavedDate,
     editMemo,
     saveError: saveMemo.error,
   };
