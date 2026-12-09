@@ -5,7 +5,7 @@ import { color, radius, spacing, typography } from '@cds/token/v2';
 export const notice = style({
   display: 'flex',
   flex: 1,
-  alignItems: 'center',
+  alignItems: 'flex-start',
   gap: spacing[8],
   padding: spacing[12],
   marginBottom: spacing[8],

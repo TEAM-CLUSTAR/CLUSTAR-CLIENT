@@ -33,6 +33,7 @@ const TrashPage = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [isEmptyModalOpen, setIsEmptyModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<TrashMemo | null>(null);
 
   const { data, hasNextPage, isFetchingNextPage, fetchNextPage } =
@@ -40,6 +41,12 @@ const TrashPage = () => {
   const memos = data?.memos ?? [];
   const totalCount = data?.totalCount;
   const hasMemos = !!totalCount;
+
+  const deleteTitle = deleteTarget?.title || '제목 없음';
+  const titleParticle =
+    (deleteTitle.charCodeAt(deleteTitle.length - 1) - 0xac00) % 28 > 0
+      ? '은'
+      : '는';
 
   const invalidateTrash = () =>
     queryClient.invalidateQueries({ queryKey: TRASH_KEY.ALL });
@@ -59,7 +66,10 @@ const TrashPage = () => {
 
   const { mutate: deleteTrashMemo } = useMutation({
     ...useDeleteTrashMemo(),
-    onSuccess: invalidateTrash,
+    onSuccess: () => {
+      invalidateTrash();
+      toast.success('메모를 삭제했어요');
+    },
   });
 
   const handleRestore = ({ memoId, title }: TrashMemo) => {
@@ -100,7 +110,7 @@ const TrashPage = () => {
           </Header>
           {hasMemos && (
             <div className={styles.notice}>
-              <Icon name="ic_info" size={16} color="brand" />
+              <Icon name="ic_info" size={20} color="brand" />
               <p className={styles.noticeText}>
                 휴지통의 메모는 30일이 지나면 영구 삭제돼요.
               </p>
@@ -117,12 +127,10 @@ const TrashPage = () => {
             onConfirm={() => emptyTrash()}
           />
           <ConfirmModal
-            open={deleteTarget !== null}
-            onOpenChange={(open) => {
-              if (!open) setDeleteTarget(null);
-            }}
+            open={isDeleteModalOpen}
+            onOpenChange={setIsDeleteModalOpen}
             title="메모를 영구 삭제할까요?"
-            description={`'${deleteTarget?.title || '제목 없음'}'는 휴지통에서도 사라지고 되돌릴 수 없어요.`}
+            description={`'${deleteTitle}'${titleParticle} 휴지통에서도 사라지고 되돌릴 수 없어요.`}
             type="danger"
             hasSecondary
             confirmLabel="영구 삭제"
@@ -147,7 +155,10 @@ const TrashPage = () => {
                 key={memo.memoId}
                 memo={memo}
                 onRestore={() => handleRestore(memo)}
-                onPermanentDelete={() => setDeleteTarget(memo)}
+                onPermanentDelete={() => {
+                  setDeleteTarget(memo);
+                  setIsDeleteModalOpen(true);
+                }}
               />
             ))}
           </MemoCardGrid>

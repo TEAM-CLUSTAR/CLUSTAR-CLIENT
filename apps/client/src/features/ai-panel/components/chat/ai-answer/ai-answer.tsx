@@ -1,3 +1,4 @@
+import type { AiOption } from '@features/ai-panel/apis/type';
 import type { Ref } from 'react';
 
 import { Icon } from '@cds/icon';
@@ -9,8 +10,15 @@ import UsedMemoBadge from './used-memo-badge/used-memo-badge';
 
 import * as styles from './ai-answer.css';
 
+const ANSWER_TITLES = {
+  MERGE: 'AI 정리본',
+  SUMMARY: 'AI 요약본',
+  STRUCTURE: 'AI 구조화',
+};
+
 interface AiAnswerProps {
   content: string;
+  option?: AiOption;
   usedMemosCount?: number;
   onRegenerate: () => void;
   onSaveToMemo: () => void;
@@ -19,6 +27,7 @@ interface AiAnswerProps {
 
 const AiAnswer = ({
   content,
+  option,
   usedMemosCount = 0,
   onRegenerate,
   onSaveToMemo,
@@ -27,7 +36,11 @@ const AiAnswer = ({
   <div ref={ref} className={styles.container}>
     <div className={styles.header}>
       <Icon name="ic_star" size={24} color="brand" />
-      <span className={styles.title}>AI 요약본</span>
+      <span className={styles.title}>
+        {option && option !== 'DEFAULT'
+          ? ANSWER_TITLES[option]
+          : ANSWER_TITLES.MERGE}
+      </span>
 
       {usedMemosCount > 0 && <UsedMemoBadge count={usedMemosCount} />}
       <div className={styles.actions}>

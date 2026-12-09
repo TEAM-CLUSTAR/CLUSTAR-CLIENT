@@ -236,6 +236,10 @@ type InlineRule = {
 
 const INLINE_RULES: InlineRule[] = [
   { pattern: /\*\*((?:[^*]|\*(?!\*))+?)\*\*/, tag: 'strong' },
+  {
+    pattern: /(?<![\p{L}\p{N}_])__((?:[^_]|_(?!_))+?)__(?![\p{L}\p{N}_])/u,
+    tag: 'strong',
+  },
   { pattern: /(?<!\*)\*([^*]+?)\*(?!\*)/, tag: 'em' },
   { pattern: /`([^`]+?)`/, tag: 'code', literal: true },
 ];
@@ -311,6 +315,30 @@ export const matchInputRule = (typed: string): BlockType | null => {
   }
 
   return MARKER_TO_TYPE.get(typed) ?? null;
+};
+
+const INLINE_CLOSING_CHARACTERS: ReadonlySet<string> = new Set(['*', '_', '`']);
+
+const TRAILING_INLINE_RULES = INLINE_RULES.map((rule) => ({
+  ...rule,
+  pattern: new RegExp(`(?:${rule.pattern.source})$`, rule.pattern.flags),
+}));
+
+export const findInlineInputStart = (typed: string): number | null => {
+  if (!INLINE_CLOSING_CHARACTERS.has(typed.slice(-1))) {
+    return null;
+  }
+
+  let start: number | null = null;
+
+  for (const rule of TRAILING_INLINE_RULES) {
+    const match = rule.pattern.exec(typed);
+    if (match !== null && (start === null || match.index < start)) {
+      start = match.index;
+    }
+  }
+
+  return start;
 };
 
 /* -------------------------------------------------------------------------- */

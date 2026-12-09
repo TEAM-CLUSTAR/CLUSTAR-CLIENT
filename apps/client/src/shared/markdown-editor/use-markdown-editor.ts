@@ -12,6 +12,7 @@ import {
 import type { KeyboardEvent, RefObject } from 'react';
 
 import {
+  applyInlineInputRule,
   convertBlock,
   fillIfEmpty,
   getBlockElement,
@@ -370,6 +371,13 @@ export function useMarkdownEditor({
           !event.altKey;
         if (isTypingCharacter && applyInputRule(container, event.key)) {
           event.preventDefault();
+
+          return;
+        }
+
+        if (isTypingCharacter && applyInlineInputRule(container, event.key)) {
+          event.preventDefault();
+          publish();
 
           return;
         }

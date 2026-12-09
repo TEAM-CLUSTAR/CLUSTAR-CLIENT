@@ -51,6 +51,12 @@ const applySelection = (build: (range: Range) => void): void => {
   selection?.addRange(range);
 };
 
+export const placeCaretAt = (node: Node, offset: number): void =>
+  applySelection((range) => {
+    range.setStart(node, offset);
+    range.collapse(true);
+  });
+
 export const placeCaretAtStart = (element: HTMLElement): void =>
   applySelection((range) => {
     range.selectNodeContents(element);

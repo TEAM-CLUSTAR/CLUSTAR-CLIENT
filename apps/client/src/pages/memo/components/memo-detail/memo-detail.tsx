@@ -1,4 +1,4 @@
-import { ChangeEvent, ReactNode, useRef, useState } from 'react';
+import { ChangeEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import TagPopover from '@features/tag-popover/tag-popover';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -23,7 +23,9 @@ import File from '../file/file';
 import * as styles from './memo-detail.css';
 
 interface MemoDetailProps {
-  memoId: number;
+  /** 아직 서버에 만들어지지 않은 새 메모면 null */
+  memoId: number | null;
+  onMemoCreated: (memoId: number, title: string) => void;
   onDeleteMemo: () => void;
   onTitleChange: (title: string) => void;
   defaultTagPopoverOpen?: boolean;
@@ -31,6 +33,7 @@ interface MemoDetailProps {
 
 const MemoDetail = ({
   memoId,
+  onMemoCreated,
   onDeleteMemo,
   onTitleChange,
   defaultTagPopoverOpen = false,
@@ -43,10 +46,18 @@ const MemoDetail = ({
     select: toMemoDetail,
   });
 
-  const { memo, lastSavedDate, editMemo } = useMemoAutoSave({
+  const { memo, savedMemoId, hasDraft, editMemo } = useMemoAutoSave({
     memoId,
     savedMemo: memoData,
   });
+
+  useEffect(() => {
+    if (savedMemoId !== null && savedMemoId !== memoId) {
+      onMemoCreated(savedMemoId, memo.title);
+    }
+  }, [savedMemoId, memoId, memo.title, onMemoCreated]);
+
+  const [openedAt] = useState(() => new Date().toISOString());
 
   const { attachFiles } = useMemoAttachments();
 
@@ -76,14 +87,18 @@ const MemoDetail = ({
   const [isTagPopoverOpen, setIsTagPopoverOpen] = useState(
     defaultTagPopoverOpen,
   );
-  const [tagInputValue, setTagInputValue] = useState('');
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const { title, content, images, files, tagList } = memo;
+  const createdAt = memoData?.createdAt ?? openedAt;
+  const isSavedMemo = memoId !== null;
   const {
     parentTags,
     hasNoParentTags,
     activeParent,
     setActiveParentId,
+    tagInputValue,
+    handleTagInputChange,
+    matchedTag,
     handleToggleTag,
     handleCreateTag,
     isTagLimitExceeded,
@@ -119,13 +134,20 @@ const MemoDetail = ({
   };
 
   const handleConfirmDelete = () => {
+    if (memoId === null) {
+      return;
+    }
+
     deleteMemo(memoId);
     onDeleteMemo();
   };
 
   // 기존 메모를 다 받아오기 전에 편집하지 못하도록 가드.
   // TODO: 디자인이 나오면 스켈레톤으로 교체.
-  if (memoData === undefined) {
+  const isWaitingForSavedMemo =
+    memoId !== null && memoData === undefined && !hasDraft;
+
+  if (isWaitingForSavedMemo) {
     return <div className={styles.root} aria-busy="true" />;
   }
 
@@ -136,42 +158,21 @@ const MemoDetail = ({
           <div className={styles.bodyGroup}>
             <div className={styles.contentGroup}>
               {/* 태그 선택 섹션 */}
-              {tagInputValue.trim() !== '' || hasNoParentTags ? (
-                <TagPopover
-                  mode="create"
-                  selectedTags={tagList}
-                  onRemoveTag={handleToggleTag}
-                  isOpen={isTagPopoverOpen}
-                  onFocus={() => setIsTagPopoverOpen(true)}
-                  onEnter={handleCreateTag}
-                  value={tagInputValue}
-                  onChange={setTagInputValue}
-                  newTagName={tagInputValue}
-                  onCreate={() => {
-                    const created = handleCreateTag(tagInputValue);
-                    if (created) setTagInputValue('');
-                  }}
-                  onClose={() => setIsTagPopoverOpen(false)}
-                />
-              ) : (
-                activeParent && (
-                  <TagPopover
-                    mode="browse"
-                    selectedTags={tagList}
-                    onRemoveTag={handleToggleTag}
-                    isOpen={isTagPopoverOpen}
-                    onFocus={() => setIsTagPopoverOpen(true)}
-                    onChange={setTagInputValue}
-                    parentTags={parentTags}
-                    selectedParentId={activeParent.tagId}
-                    onSelectParent={setActiveParentId}
-                    tagTree={activeParent}
-                    selectedIds={tagList.map((tag) => tag.tagId)}
-                    onToggleTag={handleToggleTag}
-                    onClose={() => setIsTagPopoverOpen(false)}
-                  />
-                )
-              )}
+              <TagPopover
+                selectedTags={tagList}
+                isOpen={isTagPopoverOpen}
+                onFocus={() => setIsTagPopoverOpen(true)}
+                onEnter={handleCreateTag}
+                value={tagInputValue}
+                onChange={handleTagInputChange}
+                parentTags={parentTags}
+                hasNoParentTags={hasNoParentTags}
+                onSelectParent={setActiveParentId}
+                tagTree={activeParent}
+                onToggleTag={handleToggleTag}
+                revealedTagId={matchedTag?.tagId}
+                onClose={() => setIsTagPopoverOpen(false)}
+              />
 
               {/* 제목 섹션 */}
               <input
@@ -230,8 +231,8 @@ const MemoDetail = ({
 
         {/* footer 섹션 */}
         <div className={styles.footer}>
-          <time className={styles.date}>
-            {formatFullDate(lastSavedDate ?? new Date().toISOString())}
+          <time className={styles.date} dateTime={createdAt}>
+            {formatFullDate(createdAt)}
           </time>
           <Divider />
 
@@ -269,9 +270,14 @@ const MemoDetail = ({
             <button
               className={styles.iconButton}
               type="button"
+              disabled={!isSavedMemo}
               onClick={() => setIsDeleteModalOpen(true)}
             >
-              <Icon name="ic_trash" size={24} color="primary" />
+              <Icon
+                name="ic_trash"
+                size={24}
+                color={isSavedMemo ? 'primary' : 'disabled'}
+              />
             </button>
           </HoverTooltip>
         </div>

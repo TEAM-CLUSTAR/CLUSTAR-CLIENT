@@ -6,6 +6,8 @@ import { useNavigation, useSubmit } from 'react-router';
 import { Icon } from '@cds/icon';
 import { Button, Modal } from '@cds/ui';
 
+import { useGetMemoTotalCount } from '@pages/memos/apis/queries';
+
 import { USER_QUERY_OPTION } from '@shared/apis/user/queries';
 import ConfirmModal from '@shared/components/confirm-modal/confirm-modal';
 
@@ -23,6 +25,7 @@ const MypageModal = ({ open, onOpenChange }: MypageModalProps) => {
     ...USER_QUERY_OPTION.GET_USER(),
     enabled: open,
   });
+  const { data: totalCount = 0 } = useGetMemoTotalCount();
   const isLoggingOut =
     navigation.state === 'submitting' && navigation.formAction === PATH.LOGOUT;
 
@@ -102,7 +105,7 @@ const MypageModal = ({ open, onOpenChange }: MypageModalProps) => {
               </div>
               <Button
                 size="sm"
-                variant="danger"
+                variant="ghost_danger"
                 onClick={handleOpenWithdrawConfirm}
               >
                 탈퇴하기
@@ -116,7 +119,7 @@ const MypageModal = ({ open, onOpenChange }: MypageModalProps) => {
         open={isWithdrawConfirmOpen}
         onOpenChange={setIsWithdrawConfirmOpen}
         title="탈퇴할까요?"
-        description="메모와 AI 기록이 바로 삭제되고, 되돌릴 수 없어요. 필요한 내용은 먼저 옮겨 두세요."
+        description={`메모 ${totalCount}개가 바로 삭제되고, 되돌릴 수 없어요.\n필요한 내용은 먼저 옮겨두세요.`}
         confirmCheckLabel="삭제된 내용은 복구할 수 없다는 걸 확인했어요"
         type="danger"
         hasSecondary
