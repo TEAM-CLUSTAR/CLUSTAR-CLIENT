@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { PATH } from '@router/path';
+import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate, useParams } from 'react-router';
 
+import { useGetMemo } from '@pages/memo/apis/queries';
 import MemoDetail from '@pages/memo/components/memo-detail/memo-detail';
 
 import {
@@ -29,6 +31,12 @@ const MemoPage = () => {
   const editorKey =
     state?.editorKey ?? (memoId === null ? location.key : String(memoId));
 
+  const { data: savedTitle } = useQuery({
+    ...useGetMemo(memoId),
+    select: (response) => response.data?.title,
+  });
+  const tabTitle = state?.title ?? savedTitle;
+
   const ensuredTabIdRef = useRef<string | null>(null);
   useEffect(() => {
     if (
@@ -38,13 +46,16 @@ const MemoPage = () => {
     ) {
       return;
     }
+    if (tabTitle === undefined) {
+      return;
+    }
     ensuredTabIdRef.current = activeTabId;
 
     if (tabs.some((tab) => tab.tabId === activeTabId)) {
       return;
     }
-    openMemoTab(memoId, state?.title ?? '');
-  }, [activeTabId, memoId, tabs, state, openMemoTab]);
+    openMemoTab(memoId, tabTitle);
+  }, [activeTabId, memoId, tabs, tabTitle, openMemoTab]);
 
   const openCreatedMemo = (createdMemoId: number, title: string) => {
     navigate(`${PATH.MEMOS}/${createdMemoId}`, {
