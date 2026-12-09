@@ -1,23 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { fn } from '@storybook/test';
 
-import { TagColorType } from '../../constants/tag-color-match';
-import Tag from './tag';
-
-const COLORS: TagColorType[] = [
-  'grey',
-  'rose',
-  'orange',
-  'amber',
-  'lime',
-  'green',
-  'teal',
-  'cyan',
-  'sky',
-  'violet',
-  'magenta',
-  'none',
-];
+import Tag, { TAG_COLORS } from './tag';
 
 const VARIANTS = [
   { size: 'sm', removable: false },
@@ -44,7 +28,7 @@ const meta = {
       description:
         '태그 색상. grey(AI 결과물 형식)·none(미분류)은 시스템 표시 전용',
       control: 'select',
-      options: COLORS,
+      options: TAG_COLORS,
     },
     size: {
       description: '태그 사이즈 (sm: 최대 너비 120, md: 최대 너비 160)',
@@ -100,7 +84,7 @@ export const AllColors: Story = {
         justifyItems: 'start',
       }}
     >
-      {COLORS.flatMap((color) =>
+      {TAG_COLORS.flatMap((color) =>
         VARIANTS.map(({ size, removable }) => (
           <Tag
             key={`${color}-${size}-${removable}`}

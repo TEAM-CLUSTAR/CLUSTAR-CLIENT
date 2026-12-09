@@ -1,8 +1,21 @@
 import { Icon } from '@cds/icon';
 
-import { getTagColor } from '../../constants/tag-color-match';
-
 import * as styles from './tag.css';
+
+export const TAG_COLORS = [
+  'grey',
+  'rose',
+  'orange',
+  'amber',
+  'lime',
+  'green',
+  'teal',
+  'cyan',
+  'sky',
+  'violet',
+  'magenta',
+  'none',
+] as const;
 
 export interface TagProps {
   text: string;
@@ -12,16 +25,15 @@ export interface TagProps {
 }
 
 const Tag = ({ text, color = 'grey', size = 'sm', onRemove }: TagProps) => {
-  const { backgroundColor, textColor, borderColor } = getTagColor(color);
+  const colorName = TAG_COLORS.find((name) => name === color) ?? 'none';
 
   return (
     <div
-      className={styles.container({ size, removable: !!onRemove })}
-      style={{
-        backgroundColor,
-        color: textColor,
-        border: borderColor && `1px solid ${borderColor}`,
-      }}
+      className={styles.container({
+        size,
+        color: colorName,
+        removable: !!onRemove,
+      })}
     >
       <p className={styles.text}>{text}</p>
       {onRemove && (
