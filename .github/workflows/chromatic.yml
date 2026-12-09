@@ -8,6 +8,7 @@ on:
       - 'packages/cds-ui/**'
       - 'packages/cds-icon/**'
       - 'packages/cds-token/**'
+      - 'pnpm-workspace.yaml'
       - '.github/workflows/chromatic.yml'
 
 permissions:
