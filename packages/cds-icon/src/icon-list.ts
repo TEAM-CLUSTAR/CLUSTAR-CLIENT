@@ -6,10 +6,12 @@ export const iconNames = [
   'ic_ai_blue_40',
   'ic_ai_gra',
   'ic_ai_gra_40',
+  'ic_ai_symbol',
   'ic_ai_white',
   'ic_alert',
   'ic_allmemo',
   'ic_allmemo_blue',
+  'ic_arrow_left',
   'ic_attach',
   'ic_bold',
   'ic_breif',
@@ -21,6 +23,7 @@ export const iconNames = [
   'ic_checkbox_off',
   'ic_checkbox_on',
   'ic_chevron_down',
+  'ic_chevron_left',
   'ic_chevron_right',
   'ic_chevron_up',
   'ic_close',
@@ -69,5 +72,7 @@ export const iconNames = [
   'ic_treeview_off',
   'ic_treeview_on',
   'ic_underline',
+  'ic_undo',
+  'ic_warning',
 ] as const;
 export type IconName = (typeof iconNames)[number];

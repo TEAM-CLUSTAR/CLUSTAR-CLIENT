@@ -4,6 +4,7 @@ export { default as File } from './file/file';
 export { default as FloatingButton } from './floating-button/floating-button';
 export { default as IconButton } from './icon-button/icon-button';
 export { default as ImageContainer } from './image-container/image-container';
+export { default as InlineBanner } from './inline-banner/inline-banner';
 export { default as Modal } from './modal/modal';
 export { default as Tag } from './tag/tag';
 export { default as TextContent } from './text-content/text-content';

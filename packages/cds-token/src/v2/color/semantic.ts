@@ -7,6 +7,8 @@ export const color = {
     muted: primitiveColor.brand_neutral_10,
     elevated: primitiveColor.brand_neutral_0,
     inverse: primitiveColor.brand_neutral_80,
+    inverse_hover: primitiveColor.brand_neutral_85,
+    inverse_pressed: primitiveColor.brand_neutral_88,
     hover: primitiveColor.neutral_alpha_dark_4,
     pressed: primitiveColor.neutral_alpha_dark_8,
     selected: primitiveColor.neutral_alpha_dark_8,
