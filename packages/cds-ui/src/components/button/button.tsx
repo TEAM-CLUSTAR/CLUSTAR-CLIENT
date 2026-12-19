@@ -5,6 +5,7 @@ import * as styles from './button.css';
 export type ButtonSizeType = 'sm' | 'md';
 export type ButtonVariantType =
   | 'primary'
+  | 'neutral'
   | 'secondary'
   | 'ghost'
   | 'ghost_danger'

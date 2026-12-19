@@ -10,6 +10,8 @@ export const primitiveColor = {
   brand_neutral_60: '#6D7073',
   brand_neutral_70: '#55575B',
   brand_neutral_80: '#3B3D40',
+  brand_neutral_85: '#2F3134',
+  brand_neutral_88: '#27292C',
   brand_neutral_90: '#232426',
 
   // brand/blue Colors
