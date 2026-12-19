@@ -58,7 +58,7 @@ const MemoPage = () => {
   }, [activeTabId, memoId, tabs, tabTitle, openMemoTab]);
 
   const openCreatedMemo = (createdMemoId: number, title: string) => {
-    navigate(`${PATH.MEMOS}/${createdMemoId}`, {
+    navigate(`${PATH.MEMO}/${createdMemoId}`, {
       replace: true,
       state: { title, editorKey } satisfies LocationState,
     });
@@ -74,7 +74,7 @@ const MemoPage = () => {
           if (activeTabId !== null) {
             closeTab(activeTabId, false);
           }
-          navigate(PATH.MEMOS, { replace: true });
+          navigate(PATH.ROOT, { replace: true });
         }}
         onTitleChange={(title) => {
           if (activeTabId !== null) {

@@ -79,7 +79,7 @@ const TrashPage = () => {
           action: {
             text: '보기',
             onClick: () =>
-              navigate(`${PATH.MEMOS}/${memoId}`, { state: { title } }),
+              navigate(`${PATH.MEMO}/${memoId}`, { state: { title } }),
           },
         });
       },

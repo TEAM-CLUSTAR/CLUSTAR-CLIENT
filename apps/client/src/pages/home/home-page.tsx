@@ -59,7 +59,7 @@ const HomePage = () => {
 
   const handleClickCard = (memoId: number) => {
     const title = memosList?.find((memo) => memo.memoId === memoId)?.title;
-    navigate(`${PATH.MEMOS}/${memoId}`, { state: { title } });
+    navigate(`${PATH.MEMO}/${memoId}`, { state: { title } });
   };
 
   const loadMoreRef = useInfiniteScroll({

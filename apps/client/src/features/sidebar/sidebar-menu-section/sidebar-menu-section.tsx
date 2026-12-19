@@ -38,7 +38,7 @@ const MENU_ITEMS: MenuEntry[] = [
     id: 'all-memo',
     iconName: 'ic_allmemo',
     text: '전체 메모',
-    path: PATH.MEMOS,
+    path: PATH.ROOT,
   },
 ];
 

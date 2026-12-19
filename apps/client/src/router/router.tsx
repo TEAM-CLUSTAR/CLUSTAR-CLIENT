@@ -50,19 +50,24 @@ export const router = createBrowserRouter([
             Component: DashboardRoute,
             children: [
               {
-                index: true,
-                loader: ({ request }: LoaderFunctionArgs) => {
+                path: 'memos/:memoId?',
+                loader: ({ params, request }: LoaderFunctionArgs) => {
                   const { search } = new URL(request.url);
-                  return redirect(`${PATH.MEMOS}${search}`);
+                  return redirect(
+                    params.memoId === undefined
+                      ? `${PATH.ROOT}${search}`
+                      : `${PATH.MEMO}/${params.memoId}${search}`,
+                  );
                 },
               },
               {
                 Component: MemoWorkspaceRoute,
                 children: [
+                  { index: true, Component: HomePage },
                   {
-                    path: PATH.MEMOS,
+                    path: PATH.MEMO,
                     children: [
-                      { index: true, Component: HomePage },
+                      { index: true, loader: () => redirect(PATH.ROOT) },
                       { path: 'new', Component: MemoPage },
                       { path: ':memoId', Component: MemoPage },
                     ],
