@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useParams } from 'react-router';
 
-import { useGetMemo } from '@pages/memo/apis/queries';
+import { MEMO_QUERY_OPTION } from '@pages/memo/apis/queries';
 import MemoDetail from '@pages/memo/components/memo-detail/memo-detail';
 
 import {
@@ -28,7 +28,8 @@ const MemoPage = () => {
   const activeTabId = memoId === null ? null : getMemoTabId(memoId);
 
   const { data: savedTitle } = useQuery({
-    ...useGetMemo(memoId),
+    ...MEMO_QUERY_OPTION.GET(memoId ?? 0),
+    enabled: memoId !== null,
     select: (response) => response.data?.title,
   });
   const tabTitle = state?.title ?? savedTitle;
