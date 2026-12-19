@@ -4,9 +4,9 @@ import { Tag } from '@cds/ui';
 import * as styles from './meta-section.css';
 
 interface MetaSectionProps {
-  title: string;
-  createAt: string;
-  tagList: string[];
+  title?: string;
+  createAt?: string;
+  tagList?: string[];
   tagOnclick: () => void;
 }
 
@@ -33,7 +33,7 @@ const MetaSection = ({
             <span>태그</span>
           </div>
           <div className={styles.tagList} onClick={tagOnclick}>
-            {tagList.map((tag) => (
+            {tagList?.map((tag) => (
               <span key={tag} className={styles.tagItem}>
                 <Tag text={tag} />
               </span>
