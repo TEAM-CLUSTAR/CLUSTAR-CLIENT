@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { MEMOS_KEY } from '@pages/home/apis/query-key';
 import { MemoType } from '@pages/memo/types/memo-type';
-import { MEMOS_KEY } from '@pages/memos/apis/query-key';
 
 import {
   toMemoDetail,

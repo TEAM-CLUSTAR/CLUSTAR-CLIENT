@@ -11,25 +11,21 @@ import {
   useMemoTabs,
 } from '@shared/components/memo-tab-bar/memo-tab-context';
 
-import * as styles from './memo-page.css';
+import * as styles from './memo-detail-page.css';
 
 type LocationState = {
   title?: string;
-  openTagPopover?: boolean;
-  editorKey?: string;
 };
 
-const MemoPage = () => {
+const MemoDetailPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { memoId: memoIdParam } = useParams();
   const { tabs, openMemoTab, closeTab, renameTab } = useMemoTabs();
 
   const state = location.state as LocationState | null;
-  const memoId = memoIdParam === undefined ? null : Number(memoIdParam);
-  const activeTabId = memoId === null ? null : getMemoTabId(memoId);
-  const editorKey =
-    state?.editorKey ?? (memoId === null ? location.key : String(memoId));
+  const memoId = Number(memoIdParam);
+  const activeTabId = getMemoTabId(memoId);
 
   const { data: savedTitle } = useQuery({
     ...useGetMemo(memoId),
@@ -39,14 +35,7 @@ const MemoPage = () => {
 
   const ensuredTabIdRef = useRef<string | null>(null);
   useEffect(() => {
-    if (
-      memoId === null ||
-      activeTabId === null ||
-      ensuredTabIdRef.current === activeTabId
-    ) {
-      return;
-    }
-    if (tabTitle === undefined) {
+    if (ensuredTabIdRef.current === activeTabId || tabTitle === undefined) {
       return;
     }
     ensuredTabIdRef.current = activeTabId;
@@ -57,34 +46,21 @@ const MemoPage = () => {
     openMemoTab(memoId, tabTitle);
   }, [activeTabId, memoId, tabs, tabTitle, openMemoTab]);
 
-  const openCreatedMemo = (createdMemoId: number, title: string) => {
-    navigate(`${PATH.MEMOS}/${createdMemoId}`, {
-      replace: true,
-      state: { title, editorKey } satisfies LocationState,
-    });
-  };
-
   return (
     <div className={styles.pageContainer}>
       <MemoDetail
-        key={editorKey}
+        key={memoId}
         memoId={memoId}
-        onMemoCreated={openCreatedMemo}
+        // 이미 저장된 메모라 새로 생성될 일이 없다
+        onMemoCreated={() => {}}
         onDeleteMemo={() => {
-          if (activeTabId !== null) {
-            closeTab(activeTabId, false);
-          }
-          navigate(PATH.MEMOS, { replace: true });
+          closeTab(activeTabId, false);
+          navigate(PATH.ROOT, { replace: true });
         }}
-        onTitleChange={(title) => {
-          if (activeTabId !== null) {
-            renameTab(activeTabId, title);
-          }
-        }}
-        defaultTagPopoverOpen={state?.openTagPopover ?? false}
+        onTitleChange={(title) => renameTab(activeTabId, title)}
       />
     </div>
   );
 };
 
-export default MemoPage;
+export default MemoDetailPage;

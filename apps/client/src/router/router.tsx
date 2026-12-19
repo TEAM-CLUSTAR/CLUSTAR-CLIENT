@@ -10,7 +10,13 @@ import ErrorFallback from '@shared/components/error-fallback/error-fallback';
 import NotFound from '@shared/components/not-found/not-found';
 
 import { logoutAction } from './actions/logout-action';
-import { LoginPage, MemoPage, MemosPage, TrashPage } from './lazy';
+import {
+  HomePage,
+  LoginPage,
+  MemoDetailPage,
+  MemoNewPage,
+  TrashPage,
+} from './lazy';
 import { privateLoader, publicLoader } from './loaders/auth-loaders';
 import { PATH } from './path';
 import DashboardRoute from './routes/dashboard-route';
@@ -50,21 +56,26 @@ export const router = createBrowserRouter([
             Component: DashboardRoute,
             children: [
               {
-                index: true,
-                loader: ({ request }: LoaderFunctionArgs) => {
+                path: 'memos/:memoId?',
+                loader: ({ params, request }: LoaderFunctionArgs) => {
                   const { search } = new URL(request.url);
-                  return redirect(`${PATH.MEMOS}${search}`);
+                  return redirect(
+                    params.memoId === undefined
+                      ? `${PATH.ROOT}${search}`
+                      : `${PATH.MEMO}/${params.memoId}${search}`,
+                  );
                 },
               },
               {
                 Component: MemoWorkspaceRoute,
                 children: [
+                  { index: true, Component: HomePage },
                   {
-                    path: PATH.MEMOS,
+                    path: PATH.MEMO,
                     children: [
-                      { index: true, Component: MemosPage },
-                      { path: 'new', Component: MemoPage },
-                      { path: ':memoId', Component: MemoPage },
+                      { index: true, loader: () => redirect(PATH.ROOT) },
+                      { path: 'new', Component: MemoNewPage },
+                      { path: ':memoId', Component: MemoDetailPage },
                     ],
                   },
                   {

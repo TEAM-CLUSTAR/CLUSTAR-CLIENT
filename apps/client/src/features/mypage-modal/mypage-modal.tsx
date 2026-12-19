@@ -6,7 +6,7 @@ import { useNavigation, useSubmit } from 'react-router';
 import { Icon } from '@cds/icon';
 import { Button, Modal } from '@cds/ui';
 
-import { useGetMemoTotalCount } from '@pages/memos/apis/queries';
+import { useGetMemoTotalCount } from '@pages/home/apis/queries';
 
 import { USER_QUERY_OPTION } from '@shared/apis/user/queries';
 import ConfirmModal from '@shared/components/confirm-modal/confirm-modal';

@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Icon } from '@cds/icon';
 import { toast, Tooltip } from '@cds/ui';
 
-import { MEMOS_KEY } from '@pages/memos/apis/query-key';
+import { MEMOS_KEY } from '@pages/home/apis/query-key';
 
 import { useRestoreMemo } from '@shared/apis/trash/queries';
 import { TRASH_KEY } from '@shared/apis/trash/query-key';
