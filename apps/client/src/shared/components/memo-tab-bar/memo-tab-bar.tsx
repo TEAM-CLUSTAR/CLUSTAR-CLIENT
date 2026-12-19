@@ -21,7 +21,7 @@ const MemoTabBar = () => {
     navigation.location?.pathname === PATH.MEMO_NEW;
 
   const handleSelectTab = (memoId: number) => {
-    navigate(`${PATH.MEMOS}/${memoId}`);
+    navigate(`${PATH.MEMO}/${memoId}`);
   };
 
   const handleAddTab = () => {

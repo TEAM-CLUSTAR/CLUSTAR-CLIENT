@@ -10,15 +10,13 @@ import {
   useMemoTabs,
 } from '@shared/components/memo-tab-bar/memo-tab-context';
 
-import * as styles from './memo-page.css';
+import * as styles from './memo-detail-page.css';
 
 type LocationState = {
   title?: string;
-  openTagPopover?: boolean;
-  editorKey?: string;
 };
 
-const MemoPage = () => {
+const MemoDetailPage = () => {
   const location = useLocation();
   const { memoId: memoIdParam } = useParams();
   const { tabs, openMemoTab } = useMemoTabs();
@@ -36,14 +34,7 @@ const MemoPage = () => {
 
   const ensuredTabIdRef = useRef<string | null>(null);
   useEffect(() => {
-    if (
-      memoId === null ||
-      activeTabId === null ||
-      ensuredTabIdRef.current === activeTabId
-    ) {
-      return;
-    }
-    if (tabTitle === undefined) {
+    if (ensuredTabIdRef.current === activeTabId || tabTitle === undefined) {
       return;
     }
     ensuredTabIdRef.current = activeTabId;
@@ -51,7 +42,7 @@ const MemoPage = () => {
     if (tabs.some((tab) => tab.tabId === activeTabId)) {
       return;
     }
-    openMemoTab(memoId, tabTitle);
+    // openMemoTab(memoId, tabTitle);
   }, [activeTabId, memoId, tabs, tabTitle, openMemoTab]);
 
   return (
@@ -77,4 +68,4 @@ const MemoPage = () => {
   );
 };
 
-export default MemoPage;
+export default MemoDetailPage;
