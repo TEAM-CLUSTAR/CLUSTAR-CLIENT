@@ -1,5 +1,6 @@
 // 이 파일은 자동 생성 파일입니다. 직접 수정하지 마세요!
 export const iconNames = [
+  'clock',
   'ic_ai',
   'ic_ai_blue',
   'ic_ai_blue_36',
@@ -69,5 +70,6 @@ export const iconNames = [
   'ic_treeview_off',
   'ic_treeview_on',
   'ic_underline',
+  'tag',
 ] as const;
 export type IconName = (typeof iconNames)[number];
