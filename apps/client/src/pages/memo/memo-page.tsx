@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { PATH } from '@router/path';
 import { useQuery } from '@tanstack/react-query';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 
 import { useGetMemo } from '@pages/memo/apis/queries';
 import MemoDetail from '@pages/memo/components/memo-detail/memo-detail';
@@ -21,15 +20,12 @@ type LocationState = {
 
 const MemoPage = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const { memoId: memoIdParam } = useParams();
-  const { tabs, openMemoTab, closeTab, renameTab } = useMemoTabs();
+  const { tabs, openMemoTab } = useMemoTabs();
 
   const state = location.state as LocationState | null;
   const memoId = memoIdParam === undefined ? null : Number(memoIdParam);
   const activeTabId = memoId === null ? null : getMemoTabId(memoId);
-  const editorKey =
-    state?.editorKey ?? (memoId === null ? location.key : String(memoId));
 
   const { data: savedTitle } = useQuery({
     ...useGetMemo(memoId),
@@ -57,31 +53,24 @@ const MemoPage = () => {
     openMemoTab(memoId, tabTitle);
   }, [activeTabId, memoId, tabs, tabTitle, openMemoTab]);
 
-  const openCreatedMemo = (createdMemoId: number, title: string) => {
-    navigate(`${PATH.MEMOS}/${createdMemoId}`, {
-      replace: true,
-      state: { title, editorKey } satisfies LocationState,
-    });
-  };
-
   return (
     <div className={styles.pageContainer}>
       <MemoDetail
-        key={editorKey}
-        memoId={memoId}
-        onMemoCreated={openCreatedMemo}
-        onDeleteMemo={() => {
-          if (activeTabId !== null) {
-            closeTab(activeTabId, false);
-          }
-          navigate(PATH.MEMOS, { replace: true });
-        }}
-        onTitleChange={(title) => {
-          if (activeTabId !== null) {
-            renameTab(activeTabId, title);
-          }
-        }}
-        defaultTagPopoverOpen={state?.openTagPopover ?? false}
+      // key={editorKey}
+      // memoId={memoId}
+      // onMemoCreated={openCreatedMemo}
+      // onDeleteMemo={() => {
+      //   if (activeTabId !== null) {
+      //     closeTab(activeTabId, false);
+      //   }
+      //   navigate(PATH.MEMOS, { replace: true });
+      // }}
+      // onTitleChange={(title) => {
+      //   if (activeTabId !== null) {
+      //     renameTab(activeTabId, title);
+      //   }
+      // }}
+      // defaultTagPopoverOpen={state?.openTagPopover ?? false}
       />
     </div>
   );
