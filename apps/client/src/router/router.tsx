@@ -10,7 +10,7 @@ import ErrorFallback from '@shared/components/error-fallback/error-fallback';
 import NotFound from '@shared/components/not-found/not-found';
 
 import { logoutAction } from './actions/logout-action';
-import { LoginPage, MemoPage, MemosPage, TrashPage } from './lazy';
+import { HomePage, LoginPage, MemoPage, TrashPage } from './lazy';
 import { privateLoader, publicLoader } from './loaders/auth-loaders';
 import { PATH } from './path';
 import DashboardRoute from './routes/dashboard-route';
@@ -62,7 +62,7 @@ export const router = createBrowserRouter([
                   {
                     path: PATH.MEMOS,
                     children: [
-                      { index: true, Component: MemosPage },
+                      { index: true, Component: HomePage },
                       { path: 'new', Component: MemoPage },
                       { path: ':memoId', Component: MemoPage },
                     ],

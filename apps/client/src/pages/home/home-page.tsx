@@ -18,7 +18,7 @@ import { useGetMemos, useGetMemoTotalCount } from './apis/queries';
 import FilterChipList from './components/filter-chip-list/filter-chip-list';
 import MemoCardList from './components/memo-card-list/memo-card-list';
 
-const MemosPage = () => {
+const HomePage = () => {
   const navigate = useNavigate();
   const navigation = useNavigation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -122,4 +122,4 @@ const MemosPage = () => {
   );
 };
 
-export default MemosPage;
+export default HomePage;

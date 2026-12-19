@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router';
 import { Icon } from '@cds/icon';
 import { Button, toast } from '@cds/ui';
 
-import { MEMOS_KEY } from '@pages/memos/apis/query-key';
+import { MEMOS_KEY } from '@pages/home/apis/query-key';
 
 import {
   useDeleteTrashMemo,

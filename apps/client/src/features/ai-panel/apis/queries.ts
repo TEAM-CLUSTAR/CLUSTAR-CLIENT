@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { MEMOS_KEY } from '@pages/memos/apis/query-key';
+import { MEMOS_KEY } from '@pages/home/apis/query-key';
 
 import { api } from '@shared/apis/instance';
 
