@@ -49,6 +49,13 @@ export const button = recipe({
           '&:disabled': { backgroundColor: color.bg.muted },
         },
       },
+      neutral: {
+        backgroundColor: color.bg.inverse,
+        color: color.text.inverse,
+        ':hover': { backgroundColor: color.bg.inverse_hover },
+        ':active': { backgroundColor: color.bg.inverse_pressed },
+        ':disabled': { backgroundColor: color.bg.muted },
+      },
       secondary: {
         backgroundColor: 'transparent',
         // Figma stroke가 INSIDE + 레이아웃 포함이라 border-box border와 같아요
