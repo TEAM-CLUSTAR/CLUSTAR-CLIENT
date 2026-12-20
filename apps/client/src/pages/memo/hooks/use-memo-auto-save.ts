@@ -204,7 +204,16 @@ export const useMemoAutoSave = ({
     const nextMemo = { ...memo, ...changes };
 
     setDraft(nextMemo);
+
+    if (saveMemo.isError) {
+      return;
+    }
+
     scheduleAutoSave(nextMemo);
+  };
+
+  const retrySave = () => {
+    saveMemo.mutate(memo);
   };
 
   useEffect(() => {
@@ -224,6 +233,7 @@ export const useMemoAutoSave = ({
     hasDraft: draft !== null,
     isSaving: saveMemo.isPending,
     editMemo,
+    retrySave,
     saveError: saveMemo.error,
   };
 };

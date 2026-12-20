@@ -3,6 +3,9 @@ import { recipe } from '@vanilla-extract/recipes';
 
 import { color, radius, spacing, typography, zIndex } from '@cds/token/v2';
 
+/** 헤더 아래에 고정되는 요소가 쓰는 헤더 높이 (내용 40px + 아래 border 1px) */
+export const HEADER_HEIGHT = '4.1rem';
+
 export const container = recipe({
   base: {
     position: 'sticky',
@@ -11,7 +14,8 @@ export const container = recipe({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: `${spacing[8]} ${spacing[24]}`,
+    height: HEADER_HEIGHT,
+    padding: `0 ${spacing[24]}`,
     borderBottom: '1px solid transparent',
     backgroundColor: color.bg.canvas,
   },
@@ -55,6 +59,15 @@ export const saveStatus = style({
   alignItems: 'center',
   gap: spacing[4],
   color: color.text.tertiary,
+  whiteSpace: 'nowrap',
+});
+
+export const saveFailedStatus = style({
+  ...typography.label_sm,
+  display: 'flex',
+  alignItems: 'center',
+  gap: spacing[2],
+  color: color.text.danger,
   whiteSpace: 'nowrap',
 });
 

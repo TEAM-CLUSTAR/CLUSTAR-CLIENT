@@ -1,7 +1,9 @@
 import { style } from '@vanilla-extract/css';
 
-import { color, radius, spacing } from '@cds/token/v2';
+import { color, radius, spacing, zIndex } from '@cds/token/v2';
 import { popoverVars } from '@cds/ui';
+
+import { HEADER_HEIGHT } from '../header-section/header-section.css';
 
 export const container = style({
   display: 'flex',
@@ -41,4 +43,17 @@ export const footer = style({
   alignSelf: 'center',
   width: '100%',
   maxWidth: '72rem',
+});
+
+export const saveErrorNotice = style({
+  position: 'sticky',
+  top: HEADER_HEIGHT,
+  zIndex: zIndex.shell,
+  backgroundColor: color.bg.canvas,
+});
+
+export const saveErrorCallout = style({
+  maxWidth: '72rem',
+  margin: '0 auto',
+  padding: `${spacing[12]} ${spacing[24]} 0`,
 });

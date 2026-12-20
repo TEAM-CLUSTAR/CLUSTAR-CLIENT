@@ -20,13 +20,43 @@ const getCategories = (tag?: MemoTag) => {
   }));
 };
 
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
+
+const renderSaveStatus = (saveStatus: SaveStatus) => {
+  switch (saveStatus) {
+    case 'saving':
+      return (
+        <p role="status" className={styles.saveStatus}>
+          <span aria-hidden className={styles.spinner} />
+          저장 중…
+        </p>
+      );
+    case 'saved':
+      return (
+        <p role="status" className={styles.saveStatus}>
+          <Icon name="check_regular" size={14} color="secondary" />
+          저장됨
+        </p>
+      );
+    case 'failed':
+      return (
+        <p role="status" className={styles.saveFailedStatus}>
+          <Icon name="error" size={16} color="danger" />
+          저장 안 됨
+        </p>
+      );
+    case 'idle':
+      return null;
+  }
+};
+
 interface HeaderSectionProps {
   title: string;
   firstTag?: MemoTag;
-  isSaving: boolean;
+  saveStatus: SaveStatus;
 }
 
-const HeaderSection = ({ title, firstTag, isSaving }: HeaderSectionProps) => {
+const HeaderSection = ({ title, firstTag, saveStatus }: HeaderSectionProps) => {
   const scrollSentinelRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -63,19 +93,7 @@ const HeaderSection = ({ title, firstTag, isSaving }: HeaderSectionProps) => {
         </nav>
 
         <div className={styles.actions}>
-          <p role="status" className={styles.saveStatus}>
-            {isSaving ? (
-              <>
-                <span aria-hidden className={styles.spinner} />
-                저장 중…
-              </>
-            ) : (
-              <>
-                <Icon name="check_regular" size={14} color="secondary" />
-                저장됨
-              </>
-            )}
-          </p>
+          {renderSaveStatus(saveStatus)}
           <IconButton icon="more" label="더보기" />
         </div>
       </header>
