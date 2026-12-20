@@ -59,7 +59,6 @@ const TagCheckTree = ({
   return (
     <TagTree
       tags={[tag]}
-      variant="checkbox"
       expandedIds={expandedIds}
       renderItem={(node, { hasChildren, isExpanded }) => (
         <TagCheckTreeItem
