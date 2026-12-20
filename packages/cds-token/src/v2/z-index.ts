@@ -5,6 +5,7 @@ export const zIndex = {
   button: '100',
   panelOverlay: '150',
   shell: '200',
+  popover: '250',
   tooltip: '300',
   modalOverlay: '350',
   modalContent: '400',

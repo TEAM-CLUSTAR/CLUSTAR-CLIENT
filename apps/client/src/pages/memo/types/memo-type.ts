@@ -1,4 +1,4 @@
-import { TagNode } from '@shared/apis/tag/type';
+import { components } from '@shared/types/schema';
 
 export type ImageType =
   | {
@@ -32,13 +32,15 @@ export type FileType =
       fileSize: string;
     };
 
+export type MemoTag = components['schemas']['MemoTagInfo'] & { tagId: number };
+
 export type MemoType = {
   memoId: number | null;
   title: string;
   content: string;
   images: ImageType[];
   files: FileType[];
-  tagList: TagNode[];
+  tagList: MemoTag[];
   createdAt: string;
   updatedAt: string;
   isAiGenerated: boolean;

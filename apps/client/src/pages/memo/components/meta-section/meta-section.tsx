@@ -1,7 +1,9 @@
+import { Ref } from 'react';
+
 import { Icon } from '@cds/icon';
 import { Tag } from '@cds/ui';
 
-import { TagListTypes } from '@shared/types/memo-info-type';
+import { SelectedTag } from '@pages/memo/hooks/use-memo-tag-editor';
 
 import * as styles from './meta-section.css';
 
@@ -9,19 +11,27 @@ interface MetaSectionProps {
   title?: string;
   onChangeTitle: (title: string) => void;
   createAt?: string;
-  tagList?: TagListTypes[];
+  selectedTags: SelectedTag[];
   onTagClick: () => void;
+  isTagEditorOpen: boolean;
+  onRemoveTag: (tagId: number) => void;
+  tagListRef?: Ref<HTMLDivElement>;
+  tagFieldRef?: Ref<HTMLDivElement>;
 }
 
 const MetaSection = ({
   title,
   onChangeTitle,
   createAt,
-  tagList,
+  selectedTags,
   onTagClick,
+  isTagEditorOpen,
+  onRemoveTag,
+  tagListRef,
+  tagFieldRef,
 }: MetaSectionProps) => {
   return (
-    <div className={styles.container}>
+    <header className={styles.container}>
       <input
         className={styles.title}
         value={title}
@@ -38,24 +48,36 @@ const MetaSection = ({
           </div>
           <time>{createAt}</time>
         </div>
-        <div className={styles.meta}>
-          <div className={styles.labelContainer}>
+        <div ref={tagFieldRef} className={styles.meta}>
+          <button
+            type="button"
+            className={styles.labelContainer}
+            aria-expanded={isTagEditorOpen}
+            onClick={onTagClick}
+          >
             <Icon name="tag" size={16} color="secondary" />
             <span>태그</span>
-          </div>
-          <div className={styles.tagList} onClick={onTagClick}>
-            {tagList?.map((tag) => (
-              <Tag
-                key={tag.tagId}
-                text={tag.name}
-                color={tag.color}
-                size="md"
-              />
-            ))}
+          </button>
+          <div ref={tagListRef} className={styles.tagList} onClick={onTagClick}>
+            {selectedTags.length ? (
+              <>
+                {selectedTags.map((tag) => (
+                  <Tag
+                    key={tag.tagId}
+                    text={tag.label}
+                    color={tag.color}
+                    size="md"
+                    onRemove={() => onRemoveTag(tag.tagId)}
+                  />
+                ))}
+              </>
+            ) : (
+              <Tag text="미분류" color="none" size="md" />
+            )}
           </div>
         </div>
       </div>
-    </div>
+    </header>
   );
 };
 

@@ -17,6 +17,7 @@ import {
 } from '@shared/apis/trash/queries';
 import { TRASH_KEY } from '@shared/apis/trash/query-key';
 import emptyMemoImage from '@shared/assets/images/empty-state/empty-memo.svg';
+import Callout from '@shared/components/callout/callout';
 import ConfirmModal from '@shared/components/confirm-modal/confirm-modal';
 import EmptyView from '@shared/components/empty-view/empty-view';
 import Header from '@shared/components/header/header';
@@ -110,10 +111,11 @@ const TrashPage = () => {
           </Header>
           {hasMemos && (
             <div className={styles.notice}>
-              <Icon name="ic_info" size={20} color="brand" />
-              <p className={styles.noticeText}>
-                휴지통의 메모는 30일이 지나면 영구 삭제돼요.
-              </p>
+              <Callout
+                variant="info"
+                icon={<Icon name="info" size={20} color="brand" />}
+                description="휴지통의 메모는 30일이 지나면 영구 삭제돼요."
+              />
             </div>
           )}
           <ConfirmModal
