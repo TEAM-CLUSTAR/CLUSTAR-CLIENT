@@ -7,7 +7,6 @@ export const container = style({
   display: 'flex',
   flexDirection: 'column',
   gap: spacing[8],
-  width: 'fit-content',
   maxWidth: '33.2rem',
   marginLeft: 'auto',
   padding: `${spacing[8]} ${spacing[16]}`,

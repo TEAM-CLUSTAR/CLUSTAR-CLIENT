@@ -5,6 +5,8 @@ export type ReviewStatus =
   | 'failed'
   | 'ended';
 
+export type ReviewTab = 'remaining' | 'filled';
+
 export type GapStatus =
   | 'open'
   | 'reading'

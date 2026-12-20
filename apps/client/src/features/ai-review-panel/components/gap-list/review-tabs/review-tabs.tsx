@@ -1,6 +1,6 @@
-import * as styles from './review-tabs.css';
+import type { ReviewTab } from '../../../types/ai-review-panel.types';
 
-type ReviewTab = 'remaining' | 'filled';
+import * as styles from './review-tabs.css';
 
 interface ReviewTabsProps {
   selectedTab: ReviewTab;
