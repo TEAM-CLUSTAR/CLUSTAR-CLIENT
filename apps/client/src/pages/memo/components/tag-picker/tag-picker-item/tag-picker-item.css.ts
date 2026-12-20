@@ -3,15 +3,13 @@ import { recipe } from '@vanilla-extract/recipes';
 
 import { color, radius, spacing, typography } from '@cds/token/v2';
 
-export const ITEM_HEIGHT = '3.6rem';
-
 export const row = style({
   display: 'flex',
   alignItems: 'center',
   gap: spacing[6],
   flexShrink: 0,
   width: '100%',
-  height: ITEM_HEIGHT,
+  height: '3.6rem',
   paddingLeft: spacing[8],
   paddingRight: spacing[12],
   borderRadius: radius.md,
