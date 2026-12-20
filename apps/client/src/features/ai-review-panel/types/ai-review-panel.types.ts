@@ -41,11 +41,9 @@ export interface Gap {
   rawText?: string;
 }
 
-export type GapProgress =
-  | { status: 'reading'; answer: string }
-  | { status: 'refining' | 'refineFailed' }
-  | {
-      status: 'previewing' | 'insertFailed';
-      refinedText: string;
-      rawText: string;
-    };
+export interface GapProgress {
+  status: GapStatus;
+  answer?: string;
+  refinedText?: string;
+  rawText?: string;
+}
