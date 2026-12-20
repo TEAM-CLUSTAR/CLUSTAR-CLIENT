@@ -11,6 +11,7 @@ export const container = recipe({
     justifyContent: 'center',
     gap: spacing[16],
     height: '100%',
+    padding: `0 ${spacing[24]}`,
   },
   variants: {
     isFullHeight: {
@@ -22,14 +23,22 @@ export const container = recipe({
   },
 });
 
-export const iconWrap = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '4.8rem',
-  height: '4.8rem',
-  borderRadius: radius.full,
-  backgroundColor: color.bg.muted,
+export const iconWrap = recipe({
+  base: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '4.8rem',
+    height: '4.8rem',
+    borderRadius: radius.full,
+  },
+  variants: {
+    color: {
+      secondary: { backgroundColor: color.bg.muted },
+      brand: { backgroundColor: color.bg.brand_subtle },
+      danger: { backgroundColor: color.bg.danger_subtle },
+    },
+  },
 });
 
 export const text = style({

@@ -5,7 +5,8 @@ import { Icon, type IconName } from '@cds/icon';
 import * as styles from './empty-state.css';
 
 interface EmptyStateProps {
-  icon: IconName;
+  icon?: IconName;
+  color?: 'secondary' | 'brand' | 'danger';
   title: string;
   description: string;
   isFullHeight?: boolean;
@@ -14,6 +15,7 @@ interface EmptyStateProps {
 
 const EmptyState = ({
   icon,
+  color = 'secondary',
   title,
   description,
   isFullHeight = false,
@@ -21,9 +23,11 @@ const EmptyState = ({
 }: EmptyStateProps) => {
   return (
     <div className={styles.container({ isFullHeight })}>
-      <div className={styles.iconWrap}>
-        <Icon name={icon} size={24} color="secondary" />
-      </div>
+      {icon && (
+        <div className={styles.iconWrap({ color })}>
+          <Icon name={icon} size={24} color={color} />
+        </div>
+      )}
       <div className={styles.text}>
         <p className={styles.title}>{title}</p>
         <p className={styles.description}>{description}</p>
