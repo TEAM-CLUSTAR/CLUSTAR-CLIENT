@@ -90,6 +90,7 @@ const Sidebar = () => {
       <section className={styles.menuSection}>
         <span className={styles.sectionTitle}>메뉴</span>
         <SidebarMenuSection
+          isExpanded={isSidebarExpanded}
           selection={selection}
           onSelectMenu={handleSelectMenu}
           onExpand={expand}
@@ -115,27 +116,33 @@ const Sidebar = () => {
       <section className={styles.footerSection}>
         <ul className={styles.pannelList}>
           <li className={styles.pannelItem}>
-            <MenuItem
-              iconName="ic_trash"
-              content="휴지통"
-              isSelected={
-                selection.type === 'menu' && selection.path === PATH.TRASH
-              }
-              onClick={() => handleSelectMenu(PATH.TRASH)}
-            />
-            <div className={styles.tooltip}>
-              <Tooltip title="휴지통" />
-            </div>
+            <Tooltip
+              text="휴지통"
+              position="right"
+              disabled={isSidebarExpanded}
+            >
+              <MenuItem
+                iconName="ic_trash"
+                content="휴지통"
+                isSelected={
+                  selection.type === 'menu' && selection.path === PATH.TRASH
+                }
+                onClick={() => handleSelectMenu(PATH.TRASH)}
+              />
+            </Tooltip>
           </li>
           <li className={styles.mypagePannelItem}>
-            <MenuItem
-              iconName="ic_profile"
-              content="마이페이지"
-              onClick={handleClickMy}
-            />
-            <div className={styles.tooltip}>
-              <Tooltip title="마이페이지" />
-            </div>
+            <Tooltip
+              text="마이페이지"
+              position="right"
+              disabled={isSidebarExpanded}
+            >
+              <MenuItem
+                iconName="ic_profile"
+                content="마이페이지"
+                onClick={handleClickMy}
+              />
+            </Tooltip>
           </li>
         </ul>
       </section>

@@ -66,25 +66,6 @@ export const tagMeasure = style({
   visibility: 'hidden',
 });
 
-export const hiddenTagBadge = style({
-  position: 'relative',
-  display: 'flex',
-});
-
-export const hiddenTagTooltip = style({
-  position: 'absolute',
-  top: `calc(100% + ${spacing[4]})`,
-  left: 0,
-  zIndex: 1,
-  display: 'none',
-
-  selectors: {
-    [`${hiddenTagBadge}:hover &`]: {
-      display: 'block',
-    },
-  },
-});
-
 export const actionContainer = style({
   display: 'flex',
   gap: spacing[2],

@@ -1,6 +1,7 @@
 // 이 파일은 자동 생성 파일입니다. 직접 수정하지 마세요!
 export const iconNames = [
   'ai_symbol',
+  'allmemo',
   'attach',
   'check_bold',
   'check_regular',
@@ -82,6 +83,8 @@ export const iconNames = [
   'info',
   'more',
   'plus',
+  'refresh',
+  'search',
   'tag',
   'warning',
 ] as const;

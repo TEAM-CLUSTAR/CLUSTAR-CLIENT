@@ -63,14 +63,13 @@ const SidebarTagSection = ({
       ) : (
         <ul className={styles.pannelList}>
           <li className={styles.pannelItem}>
-            <MenuItem
-              iconName="ic_tag"
-              isSelected={selection.type === 'tag'}
-              onClick={onExpand}
-            />
-            <div className={styles.tooltip}>
-              <Tooltip title="태그" />
-            </div>
+            <Tooltip text="태그" position="right">
+              <MenuItem
+                iconName="ic_tag"
+                isSelected={selection.type === 'tag'}
+                onClick={onExpand}
+              />
+            </Tooltip>
           </li>
         </ul>
       )}

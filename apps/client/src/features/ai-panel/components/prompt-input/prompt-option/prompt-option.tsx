@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { PromptInputValueType } from '@features/ai-panel/types/ai-panel.types';
 
 import { Tooltip } from '@cds/ui';
@@ -39,35 +38,20 @@ const PromptOption = ({
   onOptionSelect,
   disabled = false,
 }: PromptOptionProps) => {
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-
   return (
     <div className={styles.container}>
-      {OPTIONS.map((option) => {
-        return (
-          <div key={option.id} className={styles.optionContainer}>
-            <PromptOptionItem
-              iconName={option.iconName}
-              isSelected={selectedOptionId === option.id}
-              onClick={() => onOptionSelect(option.id)}
-              onMouseEnter={() => setHoveredId(option.id)}
-              onMouseLeave={() => setHoveredId(null)}
-              aria-pressed={selectedOptionId === option.id}
-              aria-label={option.title}
-              disabled={disabled}
-            />
-
-            {hoveredId === option.id && (
-              <div className={styles.popoverContainer}>
-                <Tooltip
-                  title={option.title}
-                  description={option.description}
-                />
-              </div>
-            )}
-          </div>
-        );
-      })}
+      {OPTIONS.map(({ id, iconName, title, description }) => (
+        <Tooltip key={id} text={`${title}: ${description}`} align="start">
+          <PromptOptionItem
+            iconName={iconName}
+            isSelected={selectedOptionId === id}
+            onClick={() => onOptionSelect(id)}
+            aria-pressed={selectedOptionId === id}
+            aria-label={title}
+            disabled={disabled}
+          />
+        </Tooltip>
+      ))}
     </div>
   );
 };

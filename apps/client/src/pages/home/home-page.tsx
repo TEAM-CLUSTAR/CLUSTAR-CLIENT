@@ -9,8 +9,7 @@ import { Icon } from '@cds/icon';
 import { Button } from '@cds/ui';
 
 import { useFlatTags } from '@shared/apis/tag/queries';
-import emptyMemoImage from '@shared/assets/images/empty-state/empty-memo.svg';
-import EmptyView from '@shared/components/empty-view/empty-view';
+import EmptyState from '@shared/components/empty-state/empty-state';
 import Header from '@shared/components/header/header';
 import { useInfiniteScroll } from '@shared/hooks/use-infinite-scroll';
 
@@ -68,6 +67,7 @@ const HomePage = () => {
     fetchNextPage,
   });
 
+  const isEmpty = totalCount === 0;
   const isFilterActive = selectedTagIds.length > 0;
 
   return (
@@ -98,16 +98,7 @@ const HomePage = () => {
         </>
       }
     >
-      {totalCount === 0 ? (
-        <EmptyView
-          imgSrc={emptyMemoImage}
-          title="작성된 메모가 없습니다."
-          description="새 메모 창에 들어가서 새로운 메모를 생성해보세요."
-          buttonText="메모 작성하러 가기"
-          buttonDisabled={isCreatingMemo}
-          onButtonClick={() => navigate(PATH.MEMO_NEW)}
-        />
-      ) : (
+      {!isEmpty && (
         <>
           <MemoCardList
             cards={memosList ?? []}
@@ -118,6 +109,42 @@ const HomePage = () => {
           <div ref={loadMoreRef} />
         </>
       )}
+      {isEmpty &&
+        (isFilterActive ? (
+          <EmptyState
+            icon="ic_filter"
+            title="조건에 맞는 메모가 없어요"
+            description={
+              '선택한 태그에 해당하는 메모가 없어요.\n다른 태그를 골라 보세요.'
+            }
+          >
+            <Button
+              size="md"
+              variant="secondary"
+              icon={<Icon name="refresh" size={20} color="primary" />}
+              onClick={() => handleApplyFilter([])}
+            >
+              필터 초기화
+            </Button>
+          </EmptyState>
+        ) : (
+          <EmptyState
+            icon="allmemo"
+            title="아직 메모가 없어요"
+            description={
+              '정리되지 않아도 괜찮으니 먼저 적어 보세요.\n다 쓰고 나면 AI가 빈틈을 질문해 줘요.'
+            }
+          >
+            <Button
+              size="md"
+              icon={<Icon name="plus" size={20} color="inverse" />}
+              disabled={isCreatingMemo}
+              onClick={() => navigate(PATH.MEMO_NEW)}
+            >
+              새 메모
+            </Button>
+          </EmptyState>
+        ))}
     </ListPageLayout>
   );
 };
