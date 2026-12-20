@@ -72,6 +72,8 @@ export const iconNames = [
   'ic_treeview_off',
   'ic_treeview_on',
   'ic_underline',
+  'plus',
   'tag',
+  'warning',
 ] as const;
 export type IconName = (typeof iconNames)[number];

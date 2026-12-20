@@ -23,6 +23,28 @@ const resolveTagPath = (name: string): string[] =>
 
 const toPathKey = (path: string[]) => path.join('/').toLowerCase();
 
+const MAX_TAG_DEPTH = 3;
+const MAX_TAG_NAME_LENGTH = 20;
+
+const getTagPathError = (input: string) => {
+  if (input.trim() === '') {
+    return undefined;
+  }
+
+  const segments = input.split('/').map((segment) => segment.trim());
+  if (segments.length > MAX_TAG_DEPTH) {
+    return `태그는 ${MAX_TAG_DEPTH}단계까지 만들 수 있어요`;
+  }
+  if (segments.some((segment) => segment === '')) {
+    return '‘/’ 앞뒤에 태그 이름을 써 주세요';
+  }
+  if (segments.some((segment) => segment.length > MAX_TAG_NAME_LENGTH)) {
+    return `태그는 ${MAX_TAG_NAME_LENGTH}자까지 쓸 수 있어요`;
+  }
+
+  return undefined;
+};
+
 const findTagByName = (
   tags: TagNode[],
   name: string,
@@ -137,6 +159,12 @@ export const useMemoTagEditor = ({
     tagList.map(({ tagId }) => tagId),
   );
   const selectedTags = tagList.map(toSelectedTag);
+  const tagInputError = getTagPathError(tagInputValue);
+  const tagInputPath = resolveTagPath(tagInputValue);
+  const canCreateTag =
+    tagInputPath.length > 0 &&
+    !tagInputError &&
+    !findTagByPath(flatTags, tagInputPath);
 
   const addTagToMemo = (tag: TagNode) => {
     if (selectedTagIds.has(tag.tagId)) {
@@ -211,8 +239,8 @@ export const useMemoTagEditor = ({
   };
 
   const handleCreateTag = () => {
-    const path = resolveTagPath(tagInputValue);
-    if (path.length === 0) {
+    const path = tagInputPath;
+    if (path.length === 0 || tagInputError) {
       return;
     }
 
@@ -241,6 +269,8 @@ export const useMemoTagEditor = ({
 
   return {
     visibleTagTree,
+    tagInputError,
+    canCreateTag,
     selectedTagIds,
     selectedTags,
     tagInputValue,
