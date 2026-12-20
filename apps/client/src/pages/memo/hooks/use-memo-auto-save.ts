@@ -4,14 +4,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { MemoType } from '@pages/memo/types/memo-type';
 import { MEMOS_KEY } from '@pages/memos/apis/query-key';
 
-import {
-  toMemoDetail,
-  useGetMemo as memoDetailQuery,
-  usePatchMemo,
-  usePostMemo,
-} from '../apis/queries';
+import { MEMO_QUERY_OPTION } from '../apis/queries';
 import { MEMO_KEY } from '../apis/query-key';
-import { PatchMemoRequestBody, PostMemoRequestBody } from '../apis/type';
+import {
+  GetMemoResponse,
+  PatchMemoRequestBody,
+  PostMemoRequestBody,
+} from '../apis/type';
 
 const AUTO_SAVE_DELAY_MS = 1000;
 
@@ -92,6 +91,24 @@ const hasUploadedAttachment = (memo: MemoType) =>
   memo.images.some((image) => image.status === 'uploaded') ||
   memo.files.some((file) => file.status === 'uploaded');
 
+/**
+ * 서버가 주는 첨부는 모두 저장된 상태라, 화면이 쓰는 도메인 모양으로 상태를 붙임.
+ */
+const toMemoDetail = (response: GetMemoResponse): MemoType => {
+  const memoDetail = response.data;
+
+  if (memoDetail === undefined) {
+    throw new Error();
+  }
+
+  return {
+    ...memoDetail,
+    tagList: memoDetail.tagList.filter((tag) => tag.type === 'NORMAL'),
+    images: memoDetail.images.map((image) => ({ ...image, status: 'saved' })),
+    files: memoDetail.files.map((file) => ({ ...file, status: 'saved' })),
+  };
+};
+
 const readSavedMemo = <TSavedMemo>(response: { data?: TSavedMemo }) => {
   if (response.data === undefined) {
     throw new Error('메모 저장 응답에 data가 없어요.');
@@ -105,8 +122,8 @@ export const useMemoAutoSave = ({
   savedMemo,
 }: UseMemoAutoSaveParams) => {
   const queryClient = useQueryClient();
-  const postMemo = useMutation(usePostMemo());
-  const patchMemo = useMutation(usePatchMemo());
+  const postMemo = useMutation(MEMO_QUERY_OPTION.POST());
+  const patchMemo = useMutation(MEMO_QUERY_OPTION.PATCH());
 
   const [draft, setDraft] = useState<MemoType | null>(null);
   const [savedMemoId, setSavedMemoId] = useState(memoId);
@@ -128,7 +145,7 @@ export const useMemoAutoSave = ({
 
     const savedDetail = toMemoDetail(
       await queryClient.fetchQuery({
-        ...memoDetailQuery(targetMemoId),
+        ...MEMO_QUERY_OPTION.GET(targetMemoId),
         staleTime: 0,
       }),
     );

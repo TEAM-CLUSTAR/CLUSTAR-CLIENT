@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 
 import { FileType, ImageType } from '@pages/memo/types/memo-type';
 
-import { uploadToS3, useIssuePresignedUrls } from '../apis/queries';
+import { MEMO_QUERY_OPTION, uploadToS3 } from '../apis/queries';
 import { PostPresignedUrlsResponse } from '../apis/type';
 
 const BYTES_IN_MEGABYTE = 1024 * 1024;
@@ -47,7 +47,7 @@ const readIssuedUrls = (response: PostPresignedUrlsResponse) => {
  * 업로드가 끝난 첨부는 s3Key만 가진 상태로 돌려주고, 메모에 반영하는 건 호출한 쪽이 정해요.
  */
 export const useMemoAttachments = () => {
-  const issuePresignedUrls = useMutation(useIssuePresignedUrls());
+  const issuePresignedUrls = useMutation(MEMO_QUERY_OPTION.IMAGE_URL());
 
   // 미리보기 주소는 브라우저가 들고 있는 자원이라 화면을 떠날 때 직접 반납해야 해요.
   const previewUrlsRef = useRef<string[]>([]);
