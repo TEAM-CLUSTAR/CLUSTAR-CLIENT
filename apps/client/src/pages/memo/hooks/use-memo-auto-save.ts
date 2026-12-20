@@ -222,6 +222,7 @@ export const useMemoAutoSave = ({
     memo,
     savedMemoId,
     hasDraft: draft !== null,
+    isSaving: saveMemo.isPending,
     editMemo,
     saveError: saveMemo.error,
   };
