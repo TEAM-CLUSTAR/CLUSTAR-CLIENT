@@ -7,10 +7,20 @@ export const container = style({
   flexDirection: 'column',
   padding: `${spacing[20]} 0`,
   gap: spacing[16],
+  borderBottom: `1px solid ${color.border.subtle}`,
 });
 
 export const title = style({
   ...typography.title_lg,
+  width: '100%',
+  padding: 0,
+  outline: 'none',
+  backgroundColor: 'transparent',
+  color: color.text.primary,
+
+  '::placeholder': {
+    color: color.text.disabled,
+  },
 });
 
 export const metaContainer = style({
@@ -22,6 +32,8 @@ export const metaContainer = style({
 export const meta = style({
   ...typography.label_md,
   display: 'flex',
+  alignItems: 'flex-start',
+  lineHeight: '2.4rem',
   gap: spacing[16],
   color: color.text.secondary,
 });
@@ -29,24 +41,16 @@ export const meta = style({
 export const labelContainer = style({
   display: 'flex',
   alignItems: 'center',
+  flexShrink: 0,
   gap: spacing[4],
   width: '12rem',
 });
 
 export const tagList = style({
-  width: '42rem',
-  overflow: 'hidden',
-  whiteSpace: 'nowrap',
-  textOverflow: 'ellipsis',
+  display: 'flex',
+  flex: 1,
+  minWidth: 0,
+  flexWrap: 'wrap',
+  gap: spacing[4],
   cursor: 'pointer',
-});
-
-export const tagItem = style({
-  display: 'inline-block',
-  verticalAlign: 'middle',
-  selectors: {
-    '& + &': {
-      marginLeft: spacing[4],
-    },
-  },
 });
