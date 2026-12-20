@@ -39,21 +39,6 @@ export const remainingCount = style({
   color: color.text.on_brand,
 });
 
-export const listContent = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: spacing[16],
-  flex: 1,
-  overflowY: 'auto',
-  padding: `${spacing[8]} ${spacing[20]}`,
-});
-
-export const list = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: spacing[12],
-});
-
 export const footer = style({
   display: 'flex',
   flexDirection: 'column',

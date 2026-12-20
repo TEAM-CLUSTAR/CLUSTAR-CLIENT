@@ -5,9 +5,7 @@ import { InlineBanner } from '@cds/ui';
 
 import GapDetailHeader from './components/gap-detail/gap-detail-header/gap-detail-header';
 import ReviewChat from './components/gap-detail/review-chat/review-chat';
-import GapCard from './components/gap-list/gap-card/gap-card';
-import GapCardSkeleton from './components/gap-list/gap-card-skeleton/gap-card-skeleton';
-import ReviewTabs from './components/gap-list/review-tabs/review-tabs';
+import GapList from './components/gap-list/gap-list';
 import ReflectBar from './components/reflect-bar/reflect-bar';
 import ReviewPromptInput from './components/review-prompt-input/review-prompt-input';
 import type {
@@ -50,16 +48,13 @@ const AiReviewPanel = ({
   const [drafts, setDrafts] = useState<Record<number, string>>({});
 
   const isReviewing = reviewStatus === 'reviewing';
-  const hasGaps = reviewStatus === 'completed' && gaps.length > 0;
 
   const remainingGaps = gaps.filter(({ status }) => status !== 'applied');
-  const filledGaps = gaps.filter(({ status }) => status === 'applied');
-  const visibleGaps = selectedTab === 'remaining' ? remainingGaps : filledGaps;
 
   const selectedIndex = gaps.findIndex(
     ({ findingId }) => findingId === selectedGapId,
   );
-  const selectedGap = hasGaps ? gaps[selectedIndex] : undefined;
+  const selectedGap = isReviewing ? undefined : gaps[selectedIndex];
   const detailGap = isDetailOpen ? selectedGap : undefined;
   const reflectGap =
     selectedGap?.status === 'applied' ? selectedGap : detailGap;
@@ -97,7 +92,7 @@ const AiReviewPanel = ({
       <header className={styles.header}>
         <Icon name="ic_ai_symbol" size={20} color="primary" />
         <h2 className={styles.title}>채팅</h2>
-        {hasGaps && remainingGaps.length > 0 && (
+        {!isReviewing && remainingGaps.length > 0 && (
           <span className={styles.remainingCount}>{remainingGaps.length}</span>
         )}
       </header>
@@ -119,34 +114,13 @@ const AiReviewPanel = ({
           />
         </>
       ) : (
-        <div className={styles.listContent}>
-          {(isReviewing || hasGaps) && (
-            <ReviewTabs
-              selectedTab={selectedTab}
-              onTabChange={setSelectedTab}
-              remainingCount={hasGaps ? remainingGaps.length : undefined}
-              filledCount={hasGaps ? filledGaps.length : undefined}
-            />
-          )}
-          <div className={styles.list}>
-            {isReviewing && (
-              <>
-                <GapCardSkeleton />
-                <GapCardSkeleton />
-                <GapCardSkeleton />
-              </>
-            )}
-            {hasGaps &&
-              visibleGaps.map((gap) => (
-                <GapCard
-                  key={gap.findingId}
-                  gap={gap}
-                  onClick={() => handleOpenGap(gap)}
-                />
-              ))}
-          </div>
-          <h1> 빈화면데스요!</h1>
-        </div>
+        <GapList
+          reviewStatus={reviewStatus}
+          gaps={gaps}
+          selectedTab={selectedTab}
+          onTabChange={setSelectedTab}
+          onOpenGap={handleOpenGap}
+        />
       )}
 
       <div className={styles.footer}>
