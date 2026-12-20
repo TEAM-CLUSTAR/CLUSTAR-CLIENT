@@ -64,7 +64,7 @@ export const chevron = style({
     [`${container.classNames.base}:hover &`]: {
       opacity: 1,
     },
-    [`${container.classNames.base}[data-state="open"] &`]: {
+    [`${container.classNames.base}[aria-expanded="true"] &`]: {
       transform: 'rotate(180deg)',
     },
   },

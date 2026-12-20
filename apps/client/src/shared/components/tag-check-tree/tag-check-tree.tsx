@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { TagNode } from '@shared/apis/tag/type';
-import TreeLine from '@shared/components/tree-line/tree-line';
+import TagTree from '@shared/components/tag-tree/tag-tree';
+import { useTreeExpansion } from '@shared/hooks/use-tree-expansion';
 import { TreeNode } from '@shared/utils/build-tree';
 
 import TagCheckTreeItem from './tag-check-tree-item/tag-check-tree-item';
@@ -40,42 +41,37 @@ const TagCheckTree = ({
   onToggle,
   revealedTagId,
 }: TagCheckTreeProps) => {
-  const [expandedIds, setExpandedIds] = useState(
-    () => new Set([tag.tagId, ...getIdsToExpand(tag, revealedTagId)]),
-  );
+  const idsToReveal = getIdsToExpand(tag, revealedTagId);
+  const { expandedIds, toggle, expand } = useTreeExpansion([
+    tag.tagId,
+    ...idsToReveal,
+  ]);
 
-  useEffect(() => {
-    const idsToExpand = getIdsToExpand(tag, revealedTagId);
-    setExpandedIds((prev) =>
-      idsToExpand.every((id) => prev.has(id))
-        ? prev
-        : new Set([...prev, ...idsToExpand]),
-    );
-  }, [revealedTagId, tag]);
+  const revealKey = idsToReveal.join();
+  const [previousRevealKey, setPreviousRevealKey] = useState(revealKey);
+  if (revealKey !== previousRevealKey) {
+    setPreviousRevealKey(revealKey);
+    expand(idsToReveal);
+  }
 
-  const handleToggleExpand = (tagId: number) => {
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(tagId)) {
-        next.delete(tagId);
-      } else {
-        next.add(tagId);
-      }
-      return next;
-    });
-  };
+  const selectedIdSet = new Set(selectedIds);
 
   return (
-    <TreeLine>
-      <TagCheckTreeItem
-        tag={tag}
-        selectedIds={new Set(selectedIds)}
-        onToggle={onToggle}
-        expandedIds={expandedIds}
-        onToggleExpand={handleToggleExpand}
-        revealedTagId={revealedTagId}
-      />
-    </TreeLine>
+    <TagTree
+      tags={[tag]}
+      expandedIds={expandedIds}
+      renderItem={(node, { hasChildren, isExpanded }) => (
+        <TagCheckTreeItem
+          name={node.name}
+          hasChildren={hasChildren}
+          isExpanded={isExpanded}
+          isChecked={selectedIdSet.has(node.tagId)}
+          isRevealed={node.tagId === revealedTagId}
+          onToggle={() => onToggle(node.tagId)}
+          onToggleExpand={() => toggle(node.tagId)}
+        />
+      )}
+    />
   );
 };
 
