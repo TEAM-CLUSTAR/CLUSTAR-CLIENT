@@ -2,6 +2,7 @@ export interface TagListTypes {
   tagId: number;
   name: string;
   color: string;
+  type: 'NORMAL' | 'AI';
 }
 
 export interface StructureMemoTypes {
