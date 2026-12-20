@@ -1,4 +1,25 @@
+import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
+
+export const root = style({
+  listStyle: 'none',
+  display: 'flex',
+  flexDirection: 'column',
+});
+
+export const item = style({
+  display: 'flex',
+  flexDirection: 'column',
+});
+
+export const row = style({
+  display: 'flex',
+});
+
+export const content = style({
+  flex: 1,
+  minWidth: 0,
+});
 
 export const branchContainer = recipe({
   base: {
@@ -27,16 +48,10 @@ export const branchContainer = recipe({
   },
 });
 
-export const branchInner = recipe({
-  base: {
-    minHeight: 0,
-    overflow: 'hidden',
-  },
-  variants: {
-    variant: {
-      menu: {},
-      // 펼침 버튼 가운데에 세로선이 오도록 맞춘 값
-      checkbox: { paddingLeft: '0.2rem' },
-    },
-  },
+export const branchInner = style({
+  listStyle: 'none',
+  display: 'flex',
+  flexDirection: 'column',
+  minHeight: 0,
+  overflow: 'hidden',
 });
