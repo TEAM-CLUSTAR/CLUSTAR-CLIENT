@@ -2,9 +2,11 @@
 export const iconNames = [
   'ai_symbol',
   'allmemo',
+  'arrow_left',
   'attach',
   'check_bold',
   'check_regular',
+  'chevron_left',
   'chevron_right',
   'clock',
   'close',
@@ -86,6 +88,7 @@ export const iconNames = [
   'refresh',
   'search',
   'tag',
+  'undo',
   'warning',
 ] as const;
 export type IconName = (typeof iconNames)[number];
