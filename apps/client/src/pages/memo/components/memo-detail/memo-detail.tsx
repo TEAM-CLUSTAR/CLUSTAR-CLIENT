@@ -1,19 +1,41 @@
+import { useMemoAutoSave } from '@pages/memo/hooks/use-memo-auto-save';
+import { MemoType } from '@pages/memo/types/memo-type';
+
+import { formatDateTime } from '@shared/utils/format-date';
+
 import EditorSection from '../editor-section/editor-section';
-import HeaderSection from '../header-section/header-section';
 import MetaSection from '../meta-section/meta-section';
 
-const MemoDetail = () => {
+import * as styles from './memo-detail.css';
+
+interface MemoDetailProps {
+  initialMemo: MemoType;
+}
+
+const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
+  const { memo, editMemo } = useMemoAutoSave({
+    memoId: initialMemo.memoId,
+    savedMemo: initialMemo,
+  });
+
   return (
-    <>
-      <HeaderSection />
+    <div className={styles.container}>
+      {/* @TODO: headerSection 구현 
+      <HeaderSection /> */}
       <MetaSection
-        title="기획 경선 정리"
-        createAt="2026년 10월 10일 09:44"
-        tagList={['개발>프론트엔드', '리서치']}
-        tagOnclick={() => {}}
+        title={memo.title}
+        onChangeTitle={(title) => editMemo({ title })}
+        createAt={formatDateTime(memo.createdAt)}
+        tagList={memo.tagList}
+        //@TODO: tag-dropdown open 로직 연결
+        onTagClick={() => {}}
       />
-      <EditorSection />
-    </>
+      <EditorSection
+        value={memo.content}
+        onChange={(content) => editMemo({ content })}
+      />
+      {/* @TODO: Footer 구현 */}
+    </div>
   );
 };
 

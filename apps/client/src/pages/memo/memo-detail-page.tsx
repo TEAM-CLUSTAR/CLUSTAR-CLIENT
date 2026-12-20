@@ -1,69 +1,22 @@
-import { useEffect, useRef } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { useLocation, useParams } from 'react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { useParams } from 'react-router';
 
 import { MEMO_QUERY_OPTION } from '@pages/memo/apis/queries';
 import MemoDetail from '@pages/memo/components/memo-detail/memo-detail';
-
-import {
-  getMemoTabId,
-  useMemoTabs,
-} from '@shared/components/memo-tab-bar/memo-tab-context';
+import { toMemoDetail } from '@pages/memo/utils/memo-detail';
 
 import * as styles from './memo-detail-page.css';
 
-type LocationState = {
-  title?: string;
-};
-
 const MemoDetailPage = () => {
-  const location = useLocation();
-  const { memoId: memoIdParam } = useParams();
-  const { tabs, openMemoTab } = useMemoTabs();
-
-  const state = location.state as LocationState | null;
-  const memoId = memoIdParam === undefined ? null : Number(memoIdParam);
-  const activeTabId = memoId === null ? null : getMemoTabId(memoId);
-
-  const { data: savedTitle } = useQuery({
-    ...MEMO_QUERY_OPTION.GET(memoId ?? 0),
-    enabled: memoId !== null,
-    select: (response) => response.data?.title,
+  const { memoId } = useParams();
+  const { data: initialMemo } = useSuspenseQuery({
+    ...MEMO_QUERY_OPTION.GET(Number(memoId)),
+    select: toMemoDetail,
   });
-  const tabTitle = state?.title ?? savedTitle;
-
-  const ensuredTabIdRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (ensuredTabIdRef.current === activeTabId || tabTitle === undefined) {
-      return;
-    }
-    ensuredTabIdRef.current = activeTabId;
-
-    if (tabs.some((tab) => tab.tabId === activeTabId)) {
-      return;
-    }
-    // openMemoTab(memoId, tabTitle);
-  }, [activeTabId, memoId, tabs, tabTitle, openMemoTab]);
 
   return (
     <div className={styles.pageContainer}>
-      <MemoDetail
-      // key={editorKey}
-      // memoId={memoId}
-      // onMemoCreated={openCreatedMemo}
-      // onDeleteMemo={() => {
-      //   if (activeTabId !== null) {
-      //     closeTab(activeTabId, false);
-      //   }
-      //   navigate(PATH.MEMOS, { replace: true });
-      // }}
-      // onTitleChange={(title) => {
-      //   if (activeTabId !== null) {
-      //     renameTab(activeTabId, title);
-      //   }
-      // }}
-      // defaultTagPopoverOpen={state?.openTagPopover ?? false}
-      />
+      <MemoDetail initialMemo={initialMemo} />
     </div>
   );
 };
