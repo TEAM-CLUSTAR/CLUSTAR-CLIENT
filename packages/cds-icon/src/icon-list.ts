@@ -1,6 +1,10 @@
 // 이 파일은 자동 생성 파일입니다. 직접 수정하지 마세요!
 export const iconNames = [
+  'ai_symbol',
+  'attach',
   'check_bold',
+  'check_regular',
+  'chevron_right',
   'clock',
   'close',
   'ic_ai',
@@ -72,6 +76,8 @@ export const iconNames = [
   'ic_treeview_off',
   'ic_treeview_on',
   'ic_underline',
+  'image',
+  'more',
   'plus',
   'tag',
   'warning',
