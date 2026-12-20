@@ -3,6 +3,7 @@ import { components } from '@shared/types/schema';
 export type ImageType =
   | {
       status: 'saved';
+      clientId: string;
       imageId: number;
       imageUrl: string;
       imageName: string;
@@ -10,6 +11,7 @@ export type ImageType =
     }
   | {
       status: 'uploaded';
+      clientId: string;
       s3Key: string;
       imageUrl: string;
       imageName: string;
@@ -19,6 +21,7 @@ export type ImageType =
 export type FileType =
   | {
       status: 'saved';
+      clientId: string;
       fileId: number;
       fileUrl: string;
       fileName: string;
@@ -26,6 +29,7 @@ export type FileType =
     }
   | {
       status: 'uploaded';
+      clientId: string;
       s3Key: string;
       fileUrl: string;
       fileName: string;
