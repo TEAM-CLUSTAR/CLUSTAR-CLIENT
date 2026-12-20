@@ -15,6 +15,7 @@ const MESSAGE: Partial<Record<GapStatus | 'reviewing', string>> = {
 
 interface ReflectBarProps {
   status: GapStatus | 'reviewing';
+  isInsertDisabled?: boolean;
   onCancel?: () => void;
   onReflect?: () => void;
   onInsert?: () => void;
@@ -24,6 +25,7 @@ interface ReflectBarProps {
 
 const ReflectBar = ({
   status,
+  isInsertDisabled,
   onCancel,
   onReflect,
   onInsert,
@@ -60,7 +62,11 @@ const ReflectBar = ({
             <Button variant="ghost" onClick={onCancel}>
               취소
             </Button>
-            <Button variant="neutral" onClick={onInsert}>
+            <Button
+              variant="neutral"
+              disabled={isInsertDisabled}
+              onClick={onInsert}
+            >
               넣기
             </Button>
           </>

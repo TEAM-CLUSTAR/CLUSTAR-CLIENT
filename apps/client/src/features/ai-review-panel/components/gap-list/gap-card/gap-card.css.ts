@@ -20,7 +20,7 @@ export const container = recipe({
     },
   },
   variants: {
-    isDone: {
+    isDimmed: {
       true: { opacity: 0.6 },
     },
   },

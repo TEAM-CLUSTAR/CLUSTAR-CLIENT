@@ -25,7 +25,7 @@ const ReviewChat = ({ gap, onRetryQuestion }: ReviewChatProps) => {
 
   return (
     <div ref={chatRef} className={styles.container}>
-      {question && <p className={styles.aiMessage}>{question}</p>}
+      <p className={styles.aiMessage}>{question}</p>
       {messages.map(({ messageId, role, content }) =>
         role === 'USER' ? (
           <ReviewUserMessage key={messageId} content={content} />
