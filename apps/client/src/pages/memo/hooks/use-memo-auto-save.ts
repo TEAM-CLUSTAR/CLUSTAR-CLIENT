@@ -6,28 +6,12 @@ import { MemoType } from '@pages/memo/types/memo-type';
 
 import { MEMO_QUERY_OPTION } from '../apis/queries';
 import { MEMO_KEY } from '../apis/query-key';
-import {
-  GetMemoResponse,
-  PatchMemoRequestBody,
-  PostMemoRequestBody,
-} from '../apis/type';
+import { PatchMemoRequestBody, PostMemoRequestBody } from '../apis/type';
+import { EMPTY_MEMO, toMemoDetail } from '../utils/memo-detail';
 
 const AUTO_SAVE_DELAY_MS = 1000;
 
 const AUTO_SAVE_SCOPE = { id: 'memo-auto-save' };
-
-const EMPTY_MEMO: MemoType = {
-  memoId: null,
-  title: '',
-  content: '',
-  images: [],
-  files: [],
-  tagList: [],
-  createdAt: '',
-  updatedAt: '',
-  isAiGenerated: false,
-  sourceMemoTitleList: [],
-};
 
 interface UseMemoAutoSaveParams {
   /** 아직 서버에 만들어지지 않은 새 메모면 null */
@@ -90,24 +74,6 @@ const toUpdateRequest = (memo: MemoType): PatchMemoRequestBody => ({
 const hasUploadedAttachment = (memo: MemoType) =>
   memo.images.some((image) => image.status === 'uploaded') ||
   memo.files.some((file) => file.status === 'uploaded');
-
-/**
- * 서버가 주는 첨부는 모두 저장된 상태라, 화면이 쓰는 도메인 모양으로 상태를 붙임.
- */
-const toMemoDetail = (response: GetMemoResponse): MemoType => {
-  const memoDetail = response.data;
-
-  if (memoDetail === undefined) {
-    throw new Error();
-  }
-
-  return {
-    ...memoDetail,
-    tagList: memoDetail.tagList.filter((tag) => tag.type === 'NORMAL'),
-    images: memoDetail.images.map((image) => ({ ...image, status: 'saved' })),
-    files: memoDetail.files.map((file) => ({ ...file, status: 'saved' })),
-  };
-};
 
 const readSavedMemo = <TSavedMemo>(response: { data?: TSavedMemo }) => {
   if (response.data === undefined) {
