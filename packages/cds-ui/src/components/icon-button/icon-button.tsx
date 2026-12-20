@@ -17,6 +17,7 @@ export interface IconButtonProps extends Omit<
   size?: 'sm' | 'md' | 'lg';
   variant?: 'ghost' | 'subtle';
   isSelected?: boolean;
+  tooltipPosition?: 'top' | 'bottom';
 }
 
 const IconButton = ({
@@ -25,10 +26,11 @@ const IconButton = ({
   size = 'sm',
   variant = 'ghost',
   isSelected,
+  tooltipPosition = 'bottom',
   ...props
 }: IconButtonProps) => {
   return (
-    <div className={styles.container}>
+    <Tooltip text={label} position={tooltipPosition}>
       <button
         type="button"
         className={styles.button({ size, variant })}
@@ -38,10 +40,7 @@ const IconButton = ({
       >
         <Icon name={icon} size={ICON_SIZE[size]} style={{ color: 'inherit' }} />
       </button>
-      <div className={styles.tooltip} aria-hidden>
-        <Tooltip title={label} />
-      </div>
-    </div>
+    </Tooltip>
   );
 };
 

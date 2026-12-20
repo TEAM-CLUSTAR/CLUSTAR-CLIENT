@@ -1,16 +1,23 @@
-import { useState } from 'react';
-
 import { Tooltip } from '@cds/ui';
 
 import { useGetTag } from '@shared/apis/tag/queries';
-import Accordion from '@shared/components/accordion/accordion';
 import MenuItem from '@shared/components/menu-item/menu-item';
-import TreeLine from '@shared/components/tree-line/tree-line';
+import TagTree, {
+  TagTreeItemState,
+} from '@shared/components/tag-tree/tag-tree';
+import { useTreeExpansion } from '@shared/hooks/use-tree-expansion';
 
-import SidebarTagItem from '../sidebar-tag-item/sidebar-tag-item';
 import { SidebarSelection } from '../type';
 
 import * as styles from '../sidebar.css';
+
+const getMenuExpanded = ({ hasChildren, isExpanded }: TagTreeItemState) => {
+  if (!hasChildren) {
+    return undefined;
+  }
+
+  return isExpanded;
+};
 
 interface SidebarTagSectionProps {
   isExpanded: boolean;
@@ -25,53 +32,44 @@ const SidebarTagSection = ({
   onSelectTag,
   onExpand,
 }: SidebarTagSectionProps) => {
-  const { data: tagTree = [] } = useGetTag();
-  const [openTagIds, setOpenTagIds] = useState<Set<number>>(() => new Set());
+  const { data: tagList = [] } = useGetTag();
+  const { expandedIds, toggle } = useTreeExpansion();
 
   const selectedTagId = selection.type === 'tag' ? selection.tagId : null;
-
-  const changeTagOpen = (tagId: number, isOpen: boolean) => {
-    setOpenTagIds((previousOpenTagIds) => {
-      const nextOpenTagIds = new Set(previousOpenTagIds);
-
-      if (isOpen) {
-        nextOpenTagIds.add(tagId);
-      } else {
-        nextOpenTagIds.delete(tagId);
-      }
-
-      return nextOpenTagIds;
-    });
-  };
 
   return (
     <>
       {isExpanded ? (
-        <Accordion className={styles.tagSectionContainer}>
-          <TreeLine>
-            {tagTree.map((tag) => (
-              <SidebarTagItem
-                key={tag.tagId}
-                tag={tag}
-                selectedTagId={selectedTagId}
-                openTagIds={openTagIds}
-                onOpenChange={changeTagOpen}
-                onClick={onSelectTag}
+        <div className={styles.tagSectionContainer}>
+          <TagTree
+            tags={tagList}
+            expandedIds={expandedIds}
+            renderItem={(tag, itemState) => (
+              <MenuItem
+                iconName="ic_tag"
+                content={tag.name}
+                isSelected={selectedTagId === tag.tagId}
+                isExpanded={getMenuExpanded(itemState)}
+                onClick={() => {
+                  onSelectTag(tag.tagId);
+                  if (itemState.hasChildren) {
+                    toggle(tag.tagId);
+                  }
+                }}
               />
-            ))}
-          </TreeLine>
-        </Accordion>
+            )}
+          />
+        </div>
       ) : (
         <ul className={styles.pannelList}>
           <li className={styles.pannelItem}>
-            <MenuItem
-              iconName="ic_tag"
-              isSelected={selection.type === 'tag'}
-              onClick={onExpand}
-            />
-            <div className={styles.tooltip}>
-              <Tooltip title="태그" />
-            </div>
+            <Tooltip text="태그" position="right">
+              <MenuItem
+                iconName="ic_tag"
+                isSelected={selection.type === 'tag'}
+                onClick={onExpand}
+              />
+            </Tooltip>
           </li>
         </ul>
       )}

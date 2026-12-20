@@ -1,33 +1,46 @@
 import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
 
-import { MemoType } from '@pages/memo/types/memo-type';
+import { toast } from '@cds/ui';
 
-import { HTTP_STATUS_CODE } from '@shared/apis/status';
-import {
-  useFlatTags,
-  useGetChildTags,
-  useGetParentTags,
-  usePostTag,
-} from '@shared/apis/tag/queries';
+import { MemoTag, MemoType } from '@pages/memo/types/memo-type';
+
+import { useFlatTags, useGetTag, usePostTag } from '@shared/apis/tag/queries';
 import { TAG_KEY } from '@shared/apis/tag/query-key';
 import { TagNode } from '@shared/apis/tag/type';
+import { TreeNode } from '@shared/utils/build-tree';
 
 interface UseMemoTagEditorParams {
   tagList: MemoType['tagList'];
   editMemo: (changes: Partial<MemoType>) => void;
 }
 
-const MAX_TAG_DEPTH = 3;
-
-const resolveTagPath = (name: string): string[] =>
-  name
-    .split('/')
-    .map((segment) => segment.trim())
-    .filter((segment) => segment !== '');
+const splitTagPath = (input: string) =>
+  input.split('/').map((segment) => segment.trim());
 
 const toPathKey = (path: string[]) => path.join('/').toLowerCase();
+
+const MAX_TAG_DEPTH = 3;
+const MAX_TAG_NAME_LENGTH = 20;
+
+const TAG_PATH_RULES = [
+  {
+    isInvalid: (path: string[]) => path.length > MAX_TAG_DEPTH,
+    message: `태그는 ${MAX_TAG_DEPTH}단계까지 만들 수 있어요`,
+  },
+  {
+    isInvalid: (path: string[]) => path.some((name) => name === ''),
+    message: '‘/’ 앞뒤에 태그 이름을 써 주세요',
+  },
+  {
+    isInvalid: (path: string[]) =>
+      path.some((name) => name.length > MAX_TAG_NAME_LENGTH),
+    message: `태그는 ${MAX_TAG_NAME_LENGTH}자까지 쓸 수 있어요`,
+  },
+];
+
+const getTagPathError = (path: string[]) =>
+  TAG_PATH_RULES.find((rule) => rule.isInvalid(path))?.message;
 
 const findTagByName = (
   tags: TagNode[],
@@ -40,19 +53,92 @@ const findTagByName = (
       tag.parentId === parentId,
   );
 
+const findTagByPath = (tags: TagNode[], path: string[]) => {
+  if (path.length === 1) {
+    const [name] = path;
+    return (
+      findTagByName(tags, name, null) ??
+      tags.find((tag) => tag.name.toLowerCase() === name.toLowerCase())
+    );
+  }
+
+  let found: TagNode | undefined;
+  for (const name of path) {
+    found = findTagByName(tags, name, found?.tagId ?? null);
+    if (!found) {
+      return undefined;
+    }
+  }
+
+  return found;
+};
+
+const TAG_PATH_LABEL_SEPARATOR = ' › ';
+
+export interface SelectedTag {
+  tagId: number;
+  label: string;
+  color: string;
+}
+
+const toSelectedTag = (tag: MemoTag): SelectedTag => ({
+  tagId: tag.tagId,
+  label: [...tag.parentTags.map(({ name }) => name), tag.name].join(
+    TAG_PATH_LABEL_SEPARATOR,
+  ),
+  color: tag.color,
+});
+
+const getAncestorTags = (tags: TagNode[], tag: TagNode): TagNode[] => {
+  const parent = tags.find(({ tagId }) => tagId === tag.parentId);
+  if (!parent) {
+    return [];
+  }
+
+  return [...getAncestorTags(tags, parent), parent];
+};
+
+const toMemoTag = (tag: TagNode, ancestors: TagNode[]): MemoTag => ({
+  tagId: tag.tagId,
+  name: tag.name,
+  color: tag.color,
+  type: tag.type,
+  parentTags: ancestors.map(({ tagId, name }) => ({ tagId, name })),
+});
+
+const getSearchKeyword = (path: string[]) => {
+  const names = path.filter((name) => name !== '');
+  return names.length === 0 ? '' : names[names.length - 1].toLowerCase();
+};
+
+const filterTagTree = (
+  tags: TreeNode<TagNode>[],
+  keyword: string,
+): TreeNode<TagNode>[] =>
+  tags
+    .filter((tag) => tag.type === 'NORMAL')
+    .flatMap((tag) => {
+      if (tag.name.toLowerCase().includes(keyword)) {
+        return [{ ...tag, children: filterTagTree(tag.children, '') }];
+      }
+
+      const children = filterTagTree(tag.children, keyword);
+      if (children.length === 0) {
+        return [];
+      }
+
+      return [{ ...tag, children }];
+    });
+
 export const useMemoTagEditor = ({
   tagList,
   editMemo,
 }: UseMemoTagEditorParams) => {
   const queryClient = useQueryClient();
 
-  const { data: parentTags = [], isSuccess: isParentTagsLoaded } =
-    useGetParentTags();
-  const hasNoParentTags = isParentTagsLoaded && parentTags.length === 0;
   const { data: flatTags = [] } = useFlatTags();
+  const { data: tagTree = [] } = useGetTag();
   const [tagInputValue, setTagInputValue] = useState('');
-  const [activeParentId, setActiveParentId] = useState<number>();
-  const [isTagLimitExceeded, setIsTagLimitExceeded] = useState(false);
 
   const pendingPathKeysRef = useRef(new Set<string>());
   const tagListRef = useRef(tagList);
@@ -62,13 +148,39 @@ export const useMemoTagEditor = ({
 
   const { mutateAsync: createTag } = useMutation(usePostTag());
 
+  const isTagInputEmpty = tagInputValue.trim() === '';
+  const tagInputPath = splitTagPath(tagInputValue);
+
+  const visibleTagTree = filterTagTree(tagTree, getSearchKeyword(tagInputPath));
+  const selectedTagIds: ReadonlySet<number> = new Set(
+    tagList.map(({ tagId }) => tagId),
+  );
+  const selectedTags = tagList.map(toSelectedTag);
+  const tagInputError = isTagInputEmpty
+    ? undefined
+    : getTagPathError(tagInputPath);
+  const canCreateTag =
+    !isTagInputEmpty &&
+    !tagInputError &&
+    !findTagByPath(flatTags, tagInputPath);
+
   const addTagToMemo = (tag: TagNode) => {
-    editMemo({ tagList: [...tagList, tag] });
+    if (selectedTagIds.has(tag.tagId)) {
+      return;
+    }
+
+    editMemo({
+      tagList: [...tagList, toMemoTag(tag, getAncestorTags(flatTags, tag))],
+    });
+  };
+
+  const deselectTag = (tagId: number) => {
+    editMemo({ tagList: tagList.filter((tag) => tag.tagId !== tagId) });
   };
 
   const handleToggleTag = (tagId: number) => {
-    if (tagList.some((tag) => tag.tagId === tagId)) {
-      editMemo({ tagList: tagList.filter((tag) => tag.tagId !== tagId) });
+    if (selectedTagIds.has(tagId)) {
+      deselectTag(tagId);
       return;
     }
 
@@ -78,60 +190,13 @@ export const useMemoTagEditor = ({
     }
   };
 
-  const findTagByPath = (path: string[]) => {
-    let parentId: number | null = null;
-    let found: TagNode | undefined;
-
-    for (const name of path) {
-      found = findTagByName(flatTags, name, parentId);
-      if (!found) {
-        return undefined;
-      }
-      parentId = found.tagId;
-    }
-
-    return found;
-  };
-
-  const findRootTagId = (tagId: number): number => {
-    const parentId = flatTags.find((tag) => tag.tagId === tagId)?.parentId;
-    return parentId == null ? tagId : findRootTagId(parentId);
-  };
-
-  const findExistingTag = (rawName: string) => {
-    const path = resolveTagPath(rawName);
-    if (path.length === 0) {
-      return undefined;
-    }
-
-    if (path.length > 1) {
-      return findTagByPath(path);
-    }
-
-    const [name] = path;
-    return (
-      findTagByName(flatTags, name, null) ??
-      flatTags.find((tag) => tag.name.toLowerCase() === name.toLowerCase())
-    );
+  const clearTags = () => {
+    editMemo({ tagList: [] });
   };
 
   const handleTagInputChange = (value: string) => {
     setTagInputValue(value);
-
-    const existingTag = findExistingTag(value);
-    if (existingTag) {
-      setActiveParentId(findRootTagId(existingTag.tagId));
-    }
   };
-
-  const matchedTag = findExistingTag(tagInputValue);
-  const selectedParent =
-    flatTags.find((tag) => tag.tagId === activeParentId) ??
-    parentTags.find((tag) => tag.tagId === activeParentId) ??
-    parentTags[0];
-  const { data: activeParentTree } = useGetChildTags(selectedParent?.tagId);
-  const activeParent =
-    activeParentTree ?? (selectedParent && { ...selectedParent, children: [] });
 
   const createTagOrThrow = async (
     name: string,
@@ -141,84 +206,76 @@ export const useMemoTagEditor = ({
       name,
       parentTagId: parentId ?? undefined,
     });
-    if (data?.tagId === undefined) {
-      throw new Error();
+    if (data === undefined) {
+      throw new Error('태그 생성 응답에 data가 없어요.');
     }
 
-    queryClient.invalidateQueries({ queryKey: TAG_KEY.ALL });
-    return { ...data, tagId: data.tagId };
+    return data;
   };
 
   const createTagAlongPath = async (path: string[]) => {
-    const pathKey = toPathKey(path);
-    pendingPathKeysRef.current.add(pathKey);
+    const ancestors: TagNode[] = [];
+    let parentId: number | null = null;
 
-    const childName = path[path.length - 1];
-    const ancestorNames = path.slice(0, -1);
-
-    try {
-      let parentId: number | null = null;
-      let rootTagId: number | undefined;
-
-      for (const name of ancestorNames) {
-        const ancestor: TagNode =
-          findTagByName(flatTags, name, parentId) ??
-          (await createTagOrThrow(name, parentId));
-        parentId = ancestor.tagId;
-        rootTagId ??= ancestor.tagId;
-      }
-
-      const createdChild = await createTagOrThrow(childName, parentId);
-
-      editMemoRef.current({ tagList: [...tagListRef.current, createdChild] });
-      setActiveParentId(rootTagId ?? createdChild.tagId);
-    } catch (error) {
-      if (
-        isAxiosError(error) &&
-        error.response?.status === HTTP_STATUS_CODE.BAD_REQUEST
-      ) {
-        setIsTagLimitExceeded(true);
-      }
-    } finally {
-      pendingPathKeysRef.current.delete(pathKey);
+    for (const name of path.slice(0, -1)) {
+      const ancestor: TagNode =
+        findTagByName(flatTags, name, parentId) ??
+        (await createTagOrThrow(name, parentId));
+      ancestors.push(ancestor);
+      parentId = ancestor.tagId;
     }
+
+    const createdChild = await createTagOrThrow(
+      path[path.length - 1],
+      parentId,
+    );
+
+    queryClient.invalidateQueries({ queryKey: TAG_KEY.ALL });
+    editMemoRef.current({
+      tagList: [...tagListRef.current, toMemoTag(createdChild, ancestors)],
+    });
   };
 
-  const handleCreateTag = (rawName: string) => {
-    const path = resolveTagPath(rawName);
-    if (path.length === 0 || path.length > MAX_TAG_DEPTH) {
-      return false;
+  const handleCreateTag = () => {
+    const path = tagInputPath;
+    if (isTagInputEmpty || tagInputError) {
+      return;
     }
 
-    const existingTag = findExistingTag(rawName);
+    setTagInputValue('');
+
+    const existingTag = findTagByPath(flatTags, path);
     if (existingTag) {
-      if (tagList.some((tag) => tag.tagId === existingTag.tagId)) {
-        return false;
-      }
-
       addTagToMemo(existingTag);
-      return true;
+      return;
     }
 
-    if (pendingPathKeysRef.current.has(toPathKey(path))) {
-      return false;
+    const pathKey = toPathKey(path);
+    if (pendingPathKeysRef.current.has(pathKey)) {
+      return;
     }
 
-    createTagAlongPath(path);
-    return true;
+    pendingPathKeysRef.current.add(pathKey);
+    createTagAlongPath(path)
+      .catch(() => {
+        toast.error('태그를 만들지 못했어요.');
+      })
+      .finally(() => {
+        pendingPathKeysRef.current.delete(pathKey);
+      });
   };
 
   return {
-    parentTags,
-    hasNoParentTags,
-    activeParent,
-    setActiveParentId,
+    visibleTagTree,
+    tagInputError,
+    canCreateTag,
+    selectedTagIds,
+    selectedTags,
     tagInputValue,
     handleTagInputChange,
-    matchedTag,
-    handleToggleTag,
     handleCreateTag,
-    isTagLimitExceeded,
-    setIsTagLimitExceeded,
+    handleToggleTag,
+    deselectTag,
+    clearTags,
   };
 };

@@ -1,5 +1,4 @@
 import { style } from '@vanilla-extract/css';
-import { recipe } from '@vanilla-extract/recipes';
 
 import { themeVars } from '@cds/ui';
 
@@ -29,11 +28,6 @@ export const headerActions = style({
   gap: '0.4rem',
 });
 
-export const actionContainer = style({
-  position: 'relative',
-  display: 'flex',
-});
-
 export const iconButton = style({
   display: 'flex',
   alignItems: 'center',
@@ -45,35 +39,5 @@ export const iconButton = style({
     '&:hover': {
       backgroundColor: themeVars.color.grey100,
     },
-  },
-});
-
-export const tooltip = recipe({
-  base: {
-    position: 'absolute',
-    top: 'calc(100% + 0.4rem)',
-    zIndex: themeVars.zIndex.tooltip,
-    opacity: 0,
-    pointerEvents: 'none',
-    transition: 'opacity 120ms ease',
-    selectors: {
-      [`${actionContainer}:hover &`]: {
-        opacity: 1,
-      },
-    },
-  },
-  variants: {
-    align: {
-      center: {
-        left: '50%',
-        transform: 'translateX(-50%)',
-      },
-      end: {
-        right: 0,
-      },
-    },
-  },
-  defaultVariants: {
-    align: 'center',
   },
 });

@@ -1,188 +1,63 @@
 import { style } from '@vanilla-extract/css';
 
-import { themeVars } from '@cds/ui';
+import { color, radius, spacing, zIndex } from '@cds/token/v2';
+import { popoverVars } from '@cds/ui';
 
-export const root = style({
-  display: 'flex',
-  flexDirection: 'column',
-  height: '100%',
-  minHeight: 0,
-});
+import { HEADER_HEIGHT } from '../header-section/header-section.css';
 
 export const container = style({
   display: 'flex',
   flexDirection: 'column',
+  borderRadius: radius.md,
+  backgroundColor: color.bg.canvas,
+  minHeight: '100%',
   width: '100%',
-  gap: '2.4rem',
-  padding: '0 4rem 0 4rem',
+});
+
+export const layoutContainer = style({
+  display: 'flex',
   flex: 1,
-  minHeight: 0,
-  overflowY: 'auto',
-});
-
-export const bodyGroup = style({
-  display: 'flex',
   flexDirection: 'column',
-  gap: '0.4rem',
-});
-
-export const contentGroup = style({
-  gap: '0.4rem',
-  display: 'flex',
-  flexDirection: 'column',
-  position: 'sticky',
-  top: 0,
-  zIndex: 1,
-  paddingTop: '4rem',
-  backgroundColor: themeVars.color.grey50,
-});
-
-export const title = style({
-  ...themeVars.fontStyles.title_sb_24,
-  width: '100%',
-  color: themeVars.color.grey800,
-  overflowX: 'auto',
-  whiteSpace: 'nowrap',
-  scrollbarWidth: 'none',
-  padding: '1.2rem',
-  border: 'none',
-  outline: 'none',
-  backgroundColor: 'transparent',
-
-  selectors: {
-    '&::-webkit-scrollbar': {
-      display: 'none',
-    },
-  },
-});
-
-export const content = style({
-  ...themeVars.fontStyles.body_m_16,
-  width: '100%',
-  minHeight: '20rem',
-  color: themeVars.color.grey800,
-  whiteSpace: 'pre-wrap',
-  wordBreak: 'break-word',
-  padding: '1.2rem',
-  border: 'none',
-  outline: 'none',
-  resize: 'none',
-  backgroundColor: 'transparent',
-});
-
-export const fileList = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '0.8rem',
-});
-
-export const imageGrid = style({
-  display: 'flex',
-  flexDirection: 'row',
-  flexShrink: 0,
-  gap: '1.2rem',
-  overflowX: 'auto',
-  scrollbarWidth: 'none',
-  marginLeft: '-4rem',
-  marginRight: '-4rem',
-  paddingLeft: '4rem',
-  paddingRight: '4rem',
-
-  selectors: {
-    '&::-webkit-scrollbar': {
-      display: 'none',
-    },
-  },
-});
-
-export const imageItem = style({
-  position: 'relative',
-  width: '294px',
-  flexShrink: 0,
-  aspectRatio: '294 / 186',
-  borderRadius: '12px',
-  overflow: 'hidden',
-  backgroundColor: themeVars.color.grey100,
-});
-
-export const image = style({
-  width: '100%',
-  height: '100%',
-  objectFit: 'cover',
-});
-
-export const footer = style({
-  display: 'flex',
   alignItems: 'center',
-  gap: '0.8rem',
-  padding: '2.4rem 4rem',
-  flexShrink: 0,
+  width: '100%',
 });
 
-export const date = style({
-  ...themeVars.fontStyles.body_m_16,
-  color: themeVars.color.grey700,
+export const metaEditorContainer = style({
+  width: '100%',
+  maxWidth: '72rem',
+  padding: `${spacing[0]} ${spacing[24]}`,
 });
 
 export const divider = style({
-  width: '1px',
-  height: '2rem',
-  backgroundColor: themeVars.color.grey300,
+  width: '100%',
+  margin: 0,
+  borderColor: color.border.subtle,
+});
+export const tagPickerPopover = style({
+  width: popoverVars.anchorEndWidth,
 });
 
-export const count = style({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '0.4rem',
-  ...themeVars.fontStyles.title_m_18,
-  color: themeVars.color.grey700,
+export const footer = style({
+  position: 'sticky',
+  bottom: 0,
+  alignSelf: 'center',
+  width: '100%',
+  maxWidth: '72rem',
 });
 
-export const iconButton = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '3.2rem',
-  height: '3.2rem',
-  borderRadius: '8px',
-  backgroundColor: 'transparent',
-  border: 'none',
-  cursor: 'pointer',
+export const saveErrorNotice = style({
+  position: 'sticky',
+  top: HEADER_HEIGHT,
+  zIndex: zIndex.shell,
+  backgroundColor: color.bg.canvas,
+});
 
-  selectors: {
-    '&:hover:not(:disabled)': {
-      backgroundColor: themeVars.color.grey100,
-    },
-    '&:disabled': {
-      cursor: 'not-allowed',
-    },
-  },
+export const saveErrorCallout = style({
+  maxWidth: '72rem',
+  margin: '0 auto',
+  padding: `${spacing[12]} ${spacing[24]} 0`,
 });
 
 export const hiddenInput = style({
   display: 'none',
-});
-
-export const tooltipWrapper = style({
-  position: 'relative',
-  display: 'inline-flex',
-});
-
-export const tooltipBubble = style({
-  position: 'absolute',
-  bottom: '100%',
-  left: 0,
-  transform: 'translateY(-0.4rem)',
-  visibility: 'hidden',
-  opacity: 0,
-  transition: 'opacity 0.15s ease',
-  zIndex: themeVars.zIndex.tooltip,
-  pointerEvents: 'none',
-
-  selectors: {
-    [`${tooltipWrapper}:hover &`]: {
-      visibility: 'visible',
-      opacity: 1,
-    },
-  },
 });

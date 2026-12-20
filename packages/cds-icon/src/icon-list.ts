@@ -1,5 +1,17 @@
 // 이 파일은 자동 생성 파일입니다. 직접 수정하지 마세요!
 export const iconNames = [
+  'ai_symbol',
+  'allmemo',
+  'arrow_left',
+  'attach',
+  'check_bold',
+  'check_regular',
+  'chevron_left',
+  'chevron_right',
+  'clock',
+  'close',
+  'error',
+  'file',
   'ic_ai',
   'ic_ai_blue',
   'ic_ai_blue_36',
@@ -69,5 +81,14 @@ export const iconNames = [
   'ic_treeview_off',
   'ic_treeview_on',
   'ic_underline',
+  'image',
+  'info',
+  'more',
+  'plus',
+  'refresh',
+  'search',
+  'tag',
+  'undo',
+  'warning',
 ] as const;
 export type IconName = (typeof iconNames)[number];

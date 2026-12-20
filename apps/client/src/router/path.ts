@@ -3,9 +3,9 @@ export const PATH = {
   LOGIN: '/login',
   LOGOUT: '/logout',
   LOGIN_CALLBACK: '/oauth/callback',
-  MEMOS: '/memos',
-  MEMO_NEW: '/memos/new',
-  MEMO_DETAIL: '/memos/:memoId',
+  MEMO: '/memo',
+  MEMO_NEW: '/memo/new',
+  MEMO_DETAIL: '/memo/:memoId',
   STRUCTURE: '/structure',
   TRASH: '/trash',
 } as const;

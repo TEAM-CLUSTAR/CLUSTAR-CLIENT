@@ -1,15 +1,34 @@
+import type { ReactNode } from 'react';
+
 import * as styles from './tooltip.css';
 
 interface TooltipProps {
-  title: string;
-  description?: string;
+  text: string;
+  position?: 'top' | 'bottom' | 'left' | 'right';
+  align?: 'center' | 'start' | 'end';
+  disabled?: boolean;
+  isOpen?: boolean;
+  children?: ReactNode;
 }
-const Tooltip = ({ title, description }: TooltipProps) => {
+
+const Tooltip = ({
+  text,
+  position = 'top',
+  align = 'center',
+  disabled = false,
+  isOpen = false,
+  children,
+}: TooltipProps) => {
   return (
     <div className={styles.container}>
-      <span className={styles.title}>{title}</span>
-      {description && <span className={styles.description}>{description}</span>}
+      {children}
+      {!disabled && (
+        <div className={styles.bubble({ position, align, isOpen })} aria-hidden>
+          {text}
+        </div>
+      )}
     </div>
   );
 };
+
 export default Tooltip;

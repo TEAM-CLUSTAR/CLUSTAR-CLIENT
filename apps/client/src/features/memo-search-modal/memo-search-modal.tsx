@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router';
 
 import { Modal } from '@cds/ui';
 
-import memoImage from '@shared/assets/images/empty-state/memo-image.svg';
-import searchImage from '@shared/assets/images/empty-state/search-image.svg';
 import EmptyState from '@shared/components/empty-state/empty-state';
 
 import type { MemoRecentViewedSource } from './apis/type';
@@ -21,14 +19,15 @@ interface MemoSearchModalProps {
 
 const EMPTY_STATE = {
   recent: {
-    imageSrc: memoImage,
-    title: '작성된 메모가 없습니다.',
-    description: '새 메모 창에 들어가서 새로운 메모를 생성해보세요.',
+    icon: 'allmemo',
+    title: '아직 메모가 없어요',
+    description:
+      '정리되지 않아도 괜찮으니 먼저 적어 보세요.\n다 쓰고 나면 AI가 빈틈을 질문해 줘요.',
   },
   search: {
-    imageSrc: searchImage,
-    title: '결과 없음',
-    description: '해당 단어를 포함하는 메모를 찾을 수 없습니다.',
+    icon: 'search',
+    title: '검색 결과가 없어요',
+    description: '다른 단어로 찾아보거나, 띄어쓰기를 바꿔 보세요.',
   },
 } as const;
 
@@ -58,7 +57,7 @@ const MemoSearchModal = ({ open, onOpenChange }: MemoSearchModalProps) => {
   const emptyState = isSearchResult ? EMPTY_STATE.search : EMPTY_STATE.recent;
 
   const handleClickMemo = (memoId: number, title: string) => {
-    navigate(`${PATH.MEMOS}/${memoId}`, { state: { title } });
+    navigate(`${PATH.MEMO}/${memoId}`, { state: { title } });
     handleOpenChange(false);
   };
 
@@ -86,13 +85,11 @@ const MemoSearchModal = ({ open, onOpenChange }: MemoSearchModalProps) => {
                 </div>
               </>
             ) : !isLoading ? (
-              <div className={styles.emptyStateContainer}>
-                <EmptyState
-                  imageSrc={emptyState.imageSrc}
-                  title={emptyState.title}
-                  description={emptyState.description}
-                />
-              </div>
+              <EmptyState
+                icon={emptyState.icon}
+                title={emptyState.title}
+                description={emptyState.description}
+              />
             ) : null}
           </div>
         </div>

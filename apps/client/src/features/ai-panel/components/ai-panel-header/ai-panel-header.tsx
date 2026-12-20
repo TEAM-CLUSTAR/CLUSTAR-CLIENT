@@ -23,7 +23,7 @@ const AiPanelHeader = ({
         </h2>
       </div>
       <div className={styles.headerActions}>
-        <div className={styles.actionContainer}>
+        <Tooltip text="새 대화창" position="bottom" align="end">
           <button
             type="button"
             className={styles.iconButton}
@@ -32,11 +32,8 @@ const AiPanelHeader = ({
           >
             <Icon name="ic_plus" size={24} color="secondary" />
           </button>
-          <div className={styles.tooltip({ align: 'center' })}>
-            <Tooltip title="새 대화창" />
-          </div>
-        </div>
-        <div className={styles.actionContainer}>
+        </Tooltip>
+        <Tooltip text="AI 패널 닫기" position="bottom" align="end">
           <button
             type="button"
             className={styles.iconButton}
@@ -45,10 +42,7 @@ const AiPanelHeader = ({
           >
             <Icon name="ic_close" size={24} color="secondary" />
           </button>
-          <div className={styles.tooltip({ align: 'end' })}>
-            <Tooltip title="AI 패널 닫기" />
-          </div>
-        </div>
+        </Tooltip>
       </div>
     </header>
   );

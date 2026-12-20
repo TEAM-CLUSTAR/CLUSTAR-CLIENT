@@ -1,8 +1,9 @@
-import { TagNode } from '@shared/apis/tag/type';
+import { components } from '@shared/types/schema';
 
 export type ImageType =
   | {
       status: 'saved';
+      clientId: string;
       imageId: number;
       imageUrl: string;
       imageName: string;
@@ -10,6 +11,7 @@ export type ImageType =
     }
   | {
       status: 'uploaded';
+      clientId: string;
       s3Key: string;
       imageUrl: string;
       imageName: string;
@@ -19,6 +21,7 @@ export type ImageType =
 export type FileType =
   | {
       status: 'saved';
+      clientId: string;
       fileId: number;
       fileUrl: string;
       fileName: string;
@@ -26,11 +29,14 @@ export type FileType =
     }
   | {
       status: 'uploaded';
+      clientId: string;
       s3Key: string;
       fileUrl: string;
       fileName: string;
       fileSize: string;
     };
+
+export type MemoTag = components['schemas']['MemoTagInfo'] & { tagId: number };
 
 export type MemoType = {
   memoId: number | null;
@@ -38,7 +44,7 @@ export type MemoType = {
   content: string;
   images: ImageType[];
   files: FileType[];
-  tagList: TagNode[];
+  tagList: MemoTag[];
   createdAt: string;
   updatedAt: string;
   isAiGenerated: boolean;

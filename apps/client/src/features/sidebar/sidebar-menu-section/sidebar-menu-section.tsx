@@ -12,6 +12,7 @@ import { SidebarSelection } from '../type';
 import * as styles from '../sidebar.css';
 
 interface SidebarMenuSectionProps {
+  isExpanded: boolean;
   selection: SidebarSelection;
   onSelectMenu: (path: string) => void;
   onClickSearch: () => void;
@@ -38,11 +39,12 @@ const MENU_ITEMS: MenuEntry[] = [
     id: 'all-memo',
     iconName: 'ic_allmemo',
     text: '전체 메모',
-    path: PATH.MEMOS,
+    path: PATH.ROOT,
   },
 ];
 
 const SidebarMenuSection = ({
+  isExpanded,
   selection,
   onSelectMenu,
   onClickSearch,
@@ -58,10 +60,13 @@ const SidebarMenuSection = ({
   return (
     <ul className={styles.pannelList}>
       <li key="search" className={styles.pannelItem}>
-        <MenuItem iconName="ic_search" content="검색" onClick={onClickSearch} />
-        <div className={styles.tooltip}>
-          <Tooltip title="검색" />
-        </div>
+        <Tooltip text="검색" position="right" disabled={isExpanded}>
+          <MenuItem
+            iconName="ic_search"
+            content="검색"
+            onClick={onClickSearch}
+          />
+        </Tooltip>
       </li>
       <MemoSearchModal
         open={isSearchMoalOpen}
@@ -69,16 +74,15 @@ const SidebarMenuSection = ({
       />
       {MENU_ITEMS.map(({ id, iconName, text, path }) => (
         <li key={id} className={styles.pannelItem}>
-          <MenuItem
-            iconName={iconName}
-            content={text}
-            isSelected={selectedMenuPath === path}
-            disabled={path === PATH.MEMO_NEW && isCreatingMemo}
-            onClick={() => onSelectMenu(path)}
-          />
-          <div className={styles.tooltip}>
-            <Tooltip title={text} />
-          </div>
+          <Tooltip text={text} position="right" disabled={isExpanded}>
+            <MenuItem
+              iconName={iconName}
+              content={text}
+              isSelected={selectedMenuPath === path}
+              disabled={path === PATH.MEMO_NEW && isCreatingMemo}
+              onClick={() => onSelectMenu(path)}
+            />
+          </Tooltip>
         </li>
       ))}
     </ul>

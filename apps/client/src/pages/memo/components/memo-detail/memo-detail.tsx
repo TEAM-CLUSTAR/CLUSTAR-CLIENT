@@ -1,326 +1,308 @@
-import { ChangeEvent, ReactNode, useEffect, useRef, useState } from 'react';
-import TagPopover from '@features/tag-popover/tag-popover';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChangeEvent, useRef, useState } from 'react';
+import {
+  AiReviewPanel,
+  ReviewEditorLayer,
+  useAiReview,
+} from '@features/ai-review-panel';
+import { createPortal } from 'react-dom';
+import { useOutletContext } from 'react-router';
 
 import { Icon } from '@cds/icon';
-import { toast, Tooltip } from '@cds/ui';
+import { Popover, toast } from '@cds/ui';
 
-import { MEMOS_KEY } from '@pages/memos/apis/query-key';
+import {
+  ATTACHMENT_ACCEPT,
+  useAttachmentUpload,
+} from '@pages/memo/hooks/use-attachment-upload';
+import { useMemoAutoSave } from '@pages/memo/hooks/use-memo-auto-save';
+import { useMemoTagEditor } from '@pages/memo/hooks/use-memo-tag-editor';
+import { MemoType } from '@pages/memo/types/memo-type';
 
-import { useRestoreMemo } from '@shared/apis/trash/queries';
-import { TRASH_KEY } from '@shared/apis/trash/query-key';
+import Callout from '@shared/components/callout/callout';
 import ConfirmModal from '@shared/components/confirm-modal/confirm-modal';
-import { MarkdownEditor } from '@shared/markdown-editor';
-import { formatFullDate } from '@shared/utils/format-date';
+import { downloadFile } from '@shared/utils/download-file';
+import { formatDateTime } from '@shared/utils/format-date';
 
-import { toMemoDetail, useDeleteMemo, useGetMemo } from '../../apis/queries';
-import { MEMO_KEY } from '../../apis/query-key';
-import { useMemoAttachments } from '../../hooks/use-memo-attachments';
-import { useMemoAutoSave } from '../../hooks/use-memo-auto-save';
-import { useMemoTagEditor } from '../../hooks/use-memo-tag-editor';
-import File from '../file/file';
+import AttachmentSection from '../attachment-section/attachment-section';
+import EditorSection from '../editor-section/editor-section';
+import FooterSection from '../footer-section/footer-section';
+import HeaderSection, { SaveStatus } from '../header-section/header-section';
+import MetaSection from '../meta-section/meta-section';
+import TagPicker from '../tag-picker/tag-picker';
 
 import * as styles from './memo-detail.css';
 
 interface MemoDetailProps {
-  /** 아직 서버에 만들어지지 않은 새 메모면 null */
-  memoId: number | null;
-  onMemoCreated: (memoId: number, title: string) => void;
-  onDeleteMemo: () => void;
-  onTitleChange: (title: string) => void;
-  defaultTagPopoverOpen?: boolean;
+  initialMemo: MemoType;
 }
 
-const MemoDetail = ({
-  memoId,
-  onMemoCreated,
-  onDeleteMemo,
-  onTitleChange,
-  defaultTagPopoverOpen = false,
-}: MemoDetailProps) => {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const queryClient = useQueryClient();
-
-  const { data: memoData } = useQuery({
-    ...useGetMemo(memoId),
-    select: toMemoDetail,
-  });
-
-  const { memo, savedMemoId, hasDraft, editMemo } = useMemoAutoSave({
-    memoId,
-    savedMemo: memoData,
-  });
-
-  useEffect(() => {
-    if (savedMemoId !== null && savedMemoId !== memoId) {
-      onMemoCreated(savedMemoId, memo.title);
-    }
-  }, [savedMemoId, memoId, memo.title, onMemoCreated]);
-
-  const [openedAt] = useState(() => new Date().toISOString());
-
-  const { attachFiles } = useMemoAttachments();
-
-  const { mutate: restoreMemo } = useMutation({
-    ...useRestoreMemo(),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: MEMOS_KEY.ALL });
-      queryClient.invalidateQueries({ queryKey: TRASH_KEY.ALL });
-    },
-  });
-
-  const { mutate: deleteMemo } = useMutation({
-    ...useDeleteMemo(),
-    onSuccess: (_, deletedMemoId) => {
-      queryClient.invalidateQueries({ queryKey: MEMOS_KEY.ALL });
-      queryClient.invalidateQueries({ queryKey: TRASH_KEY.ALL });
-      queryClient.removeQueries({ queryKey: MEMO_KEY.GET(deletedMemoId) });
-      toast.info('메모를 휴지통으로 옮겼어요', {
-        action: {
-          text: '실행 취소',
-          onClick: () => restoreMemo(deletedMemoId),
-        },
-      });
-    },
-  });
-
-  const [isTagPopoverOpen, setIsTagPopoverOpen] = useState(
-    defaultTagPopoverOpen,
-  );
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const { title, content, images, files, tagList } = memo;
-  const createdAt = memoData?.createdAt ?? openedAt;
-  const isSavedMemo = memoId !== null;
+const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
+  const sidePanelSlot = useOutletContext<HTMLElement | null>();
   const {
-    parentTags,
-    hasNoParentTags,
-    activeParent,
-    setActiveParentId,
-    tagInputValue,
-    handleTagInputChange,
-    matchedTag,
-    handleToggleTag,
-    handleCreateTag,
-    isTagLimitExceeded,
-    setIsTagLimitExceeded,
-  } = useMemoTagEditor({ tagList, editMemo });
+    memo,
+    savedMemoId,
+    isSaving,
+    saveError,
+    editMemo,
+    appendAttachments,
+    removeImage,
+    removeFile,
+    retrySave,
+    flushSave,
+    applySavedContent,
+  } = useMemoAutoSave({
+    memoId: initialMemo.memoId,
+    savedMemo: initialMemo,
+  });
+  const {
+    reviewId,
+    reviewStatus,
+    requestReview,
+    endReview,
+    dismissEnded,
+    gaps,
+    submitAnswer,
+    reflect,
+    closePreview,
+    changeRefinedText,
+    insert,
+  } = useAiReview({
+    memoId: savedMemoId,
+    flushSave,
+    onInserted: applySavedContent,
+  });
+  const [selectedGapId, setSelectedGapId] = useState<number>();
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [hoveredGapId, setHoveredGapId] = useState<number>();
+  const [isStartModalOpen, setIsStartModalOpen] = useState(false);
+  const [isEndModalOpen, setIsEndModalOpen] = useState(false);
+  const tagEditor = useMemoTagEditor({ tagList: memo.tagList, editMemo });
+  const [isTagPickerOpen, setIsTagPickerOpen] = useState(false);
+  const tagListRef = useRef<HTMLDivElement>(null);
+  const tagFieldRef = useRef<HTMLDivElement>(null);
 
-  const handleTitleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const nextTitle = event.target.value;
+  const getSaveStatus = (): SaveStatus => {
+    if (isSaving) return 'saving';
+    if (saveError) return 'failed';
+    if (savedMemoId === null) return 'idle';
+    return 'saved';
+  };
+  const saveStatus = getSaveStatus();
 
-    editMemo({ title: nextTitle });
-    onTitleChange(nextTitle);
+  const { pendingAttachments, addFiles, retryUpload, removePending } =
+    useAttachmentUpload({
+      memoId: initialMemo.memoId,
+      images: memo.images,
+      files: memo.files,
+      onUploaded: appendAttachments,
+    });
+  const attachmentInputRef = useRef<HTMLInputElement>(null);
+
+  const isEditLocked =
+    reviewStatus === 'reviewing' || reviewStatus === 'completed';
+
+  const hasRemainingGap = gaps.some(({ status }) => status !== 'applied');
+
+  const detailGapId = isDetailOpen ? selectedGapId : undefined;
+
+  const handleSelectGap = (findingId?: number) => {
+    if (detailGapId !== undefined && detailGapId !== findingId) {
+      closePreview(detailGapId);
+    }
+    setSelectedGapId(findingId);
+    setIsDetailOpen(findingId !== undefined);
   };
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleCloseDetail = () => {
+    if (detailGapId !== undefined) closePreview(detailGapId);
+    setIsDetailOpen(false);
+  };
+
+  const handleChangeContent = (content: string) => {
+    if (reviewStatus === 'ended') dismissEnded();
+    editMemo({ content });
+  };
+
+  const handleEndReview = () => {
+    if (gaps.length > 0) {
+      setIsEndModalOpen(true);
+      return;
+    }
+    endReview();
+  };
+
+  const handleAddAttachment = () => {
+    attachmentInputRef.current?.click();
+  };
+
+  const handleAttachmentChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.target.files ?? []);
     event.target.value = '';
 
-    if (selectedFiles.length === 0) {
-      return;
+    if (selectedFiles.length > 0) {
+      addFiles(selectedFiles);
     }
-
-    attachFiles(
-      { selectedFiles, currentImages: images, currentFiles: files },
-      {
-        onSuccess: (attached) => {
-          editMemo({
-            images: [...images, ...attached.images],
-            files: [...files, ...attached.files],
-          });
-        },
-      },
-    );
   };
 
-  const handleConfirmDelete = () => {
-    if (memoId === null) {
-      return;
+  const handleDownload = async (url: string, fileName: string) => {
+    try {
+      await downloadFile(url, fileName);
+    } catch {
+      toast.error('파일을 내려받지 못했어요');
     }
-
-    deleteMemo(memoId);
-    onDeleteMemo();
   };
-
-  // 기존 메모를 다 받아오기 전에 편집하지 못하도록 가드.
-  // TODO: 디자인이 나오면 스켈레톤으로 교체.
-  const isWaitingForSavedMemo =
-    memoId !== null && memoData === undefined && !hasDraft;
-
-  if (isWaitingForSavedMemo) {
-    return <div className={styles.root} aria-busy="true" />;
-  }
 
   return (
-    <>
-      <div className={styles.root}>
-        <div className={styles.container}>
-          <div className={styles.bodyGroup}>
-            <div className={styles.contentGroup}>
-              {/* 태그 선택 섹션 */}
-              <TagPopover
-                selectedTags={tagList}
-                isOpen={isTagPopoverOpen}
-                onFocus={() => setIsTagPopoverOpen(true)}
-                onEnter={handleCreateTag}
-                value={tagInputValue}
-                onChange={handleTagInputChange}
-                parentTags={parentTags}
-                hasNoParentTags={hasNoParentTags}
-                onSelectParent={setActiveParentId}
-                tagTree={activeParent}
-                onToggleTag={handleToggleTag}
-                revealedTagId={matchedTag?.tagId}
-                onClose={() => setIsTagPopoverOpen(false)}
-              />
-
-              {/* 제목 섹션 */}
-              <input
-                className={styles.title}
-                value={title}
-                maxLength={36}
-                placeholder="제목을 입력해주세요."
-                aria-label="메모 제목"
-                onChange={handleTitleChange}
-              />
-            </div>
-
-            {/* 마크다운 본문 섹션 */}
-            <MarkdownEditor
-              value={content}
-              onChange={(markdown) => editMemo({ content: markdown })}
-            >
-              <MarkdownEditor.Input
-                className={styles.content}
-                placeholder="내용을 입력해주세요."
-              />
-            </MarkdownEditor>
+    <div className={styles.container}>
+      <HeaderSection
+        title={memo.title || '새로운 메모'}
+        firstTag={memo.tagList[0]}
+        saveStatus={saveStatus}
+      />
+      {saveStatus === 'failed' && (
+        <div className={styles.saveErrorNotice}>
+          <div className={styles.saveErrorCallout}>
+            <Callout
+              variant="danger"
+              icon={<Icon name="error" size={20} color="danger" />}
+              description="연결이 끊겨 저장하지 못했어요. 네트워크 연결을 확인한 뒤 다시 시도해 주세요."
+              actionLabel="다시 시도"
+              onClick={retrySave}
+            />
           </div>
-
-          {/* 파일 섹션 */}
-          {files.length > 0 && (
-            <div className={styles.fileList}>
-              {files.map((file) => (
-                <File
-                  key={file.status === 'saved' ? file.fileId : file.s3Key}
-                  file={file}
-                />
-              ))}
-            </div>
-          )}
-
-          {/* 이미지 섹션 */}
-          {images.length > 0 && (
-            <div className={styles.imageGrid}>
-              {images.map((image) => (
-                // TODO: 이미지 개별 삭제 기능 추가
-                <div
-                  key={image.status === 'saved' ? image.imageId : image.s3Key}
-                  className={styles.imageItem}
-                >
-                  <img
-                    className={styles.image}
-                    src={image.imageUrl}
-                    alt={image.imageName ?? ''}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
         </div>
-
-        {/* footer 섹션 */}
-        <div className={styles.footer}>
-          <time className={styles.date} dateTime={createdAt}>
-            {formatFullDate(createdAt)}
-          </time>
-          <Divider />
-
-          <div className={styles.count}>
-            <Icon name="ic_file" size={28} color="primary" />
-            <span>{files.length}</span>
-          </div>
-          <div className={styles.count}>
-            <Icon name="ic_img" size={28} color="primary" />
-            <span>{images.length}</span>
-          </div>
-
-          <Divider />
-
-          <HoverTooltip title="사진 및 파일 업로드">
-            <button
-              className={styles.iconButton}
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Icon name="ic_plus" size={24} color="primary" />
-            </button>
-          </HoverTooltip>
-          <input
-            ref={fileInputRef}
-            className={styles.hiddenInput}
-            type="file"
-            multiple
-            onChange={handleFileChange}
+      )}
+      <div className={styles.layoutContainer}>
+        <article className={styles.metaEditorContainer}>
+          <MetaSection
+            title={memo.title}
+            onChangeTitle={(title) => editMemo({ title })}
+            createAt={formatDateTime(memo.createdAt)}
+            selectedTags={tagEditor.selectedTags}
+            onTagClick={() => setIsTagPickerOpen((isOpen) => !isOpen)}
+            isTagEditorOpen={isTagPickerOpen}
+            onRemoveTag={tagEditor.deselectTag}
+            tagListRef={tagListRef}
+            tagFieldRef={tagFieldRef}
+            isReadOnly={isEditLocked}
           />
-
-          <Divider />
-
-          <HoverTooltip title="메모 삭제하기">
-            <button
-              className={styles.iconButton}
-              type="button"
-              disabled={!isSavedMemo}
-              onClick={() => setIsDeleteModalOpen(true)}
-            >
-              <Icon
-                name="ic_trash"
-                size={24}
-                color={isSavedMemo ? 'primary' : 'disabled'}
-              />
-            </button>
-          </HoverTooltip>
-        </div>
+          <Popover
+            open={isTagPickerOpen}
+            anchorRef={tagListRef}
+            triggerRef={tagFieldRef}
+            // TagPicker 안의 칩이 태그 목록 칩과 같은 자리에 오도록 맞춘 임시 값
+            offset={{ x: -17, y: -17 }}
+            onOutsideClick={() => setIsTagPickerOpen(false)}
+            onEscapeKeyDown={() => setIsTagPickerOpen(false)}
+            className={styles.tagPickerPopover}
+          >
+            <TagPicker
+              allTags={tagEditor.visibleTagTree}
+              selectedTagIds={tagEditor.selectedTagIds}
+              selectedTags={tagEditor.selectedTags}
+              inputValue={tagEditor.tagInputValue}
+              errorMessage={tagEditor.tagInputError}
+              canCreateTag={tagEditor.canCreateTag}
+              onChangeInput={tagEditor.handleTagInputChange}
+              onSubmitInput={tagEditor.handleCreateTag}
+              onToggleTag={tagEditor.handleToggleTag}
+              onRemoveTag={tagEditor.deselectTag}
+              onClearTags={tagEditor.clearTags}
+            />
+          </Popover>
+        </article>
+        <hr className={styles.divider} />
+        <article className={styles.metaEditorContainer}>
+          <ReviewEditorLayer
+            content={memo.content}
+            gaps={gaps}
+            detailGapId={detailGapId}
+            hoveredGapId={hoveredGapId}
+            onHoverGap={setHoveredGapId}
+            onOpenGap={handleSelectGap}
+            onChangeRefinedText={changeRefinedText}
+            onCancelReflect={closePreview}
+          >
+            <EditorSection
+              value={memo.content}
+              onChange={handleChangeContent}
+              isReadOnly={isEditLocked}
+            />
+          </ReviewEditorLayer>
+          <AttachmentSection
+            files={memo.files}
+            images={memo.images}
+            pendingAttachments={pendingAttachments}
+            isReadOnly={isEditLocked}
+            onDownload={handleDownload}
+            onRemoveFile={removeFile}
+            onRemoveImage={removeImage}
+            onRetryUpload={retryUpload}
+            onCancelUpload={removePending}
+          />
+        </article>
       </div>
-
+      <div className={styles.footer}>
+        <FooterSection
+          fileCount={memo.files.length}
+          imageCount={memo.images.length}
+          charCount={memo.content.length}
+          isReviewing={reviewStatus === 'completed'}
+          isAnalyzing={reviewStatus === 'reviewing'}
+          isUploading={pendingAttachments.some(
+            ({ status }) => status === 'uploading',
+          )}
+          onAddAttachment={handleAddAttachment}
+          onRequestReview={() => setIsStartModalOpen(true)}
+          onEndReview={handleEndReview}
+        />
+        <input
+          ref={attachmentInputRef}
+          className={styles.hiddenInput}
+          type="file"
+          accept={ATTACHMENT_ACCEPT}
+          multiple
+          onChange={handleAttachmentChange}
+        />
+      </div>
       <ConfirmModal
-        open={isDeleteModalOpen}
-        onOpenChange={setIsDeleteModalOpen}
-        title="메모를 휴지통으로 옮길까요?"
-        description="휴지통에서 언제든 다시 복원할 수 있어요."
-        confirmLabel="휴지통으로 이동"
-        confirmIcon={<Icon name="ic_trash" size={20} color="inverse" />}
+        open={isStartModalOpen}
+        onOpenChange={setIsStartModalOpen}
+        title="AI 검토를 시작할까요?"
+        description={
+          '검토하는 동안에는 메모 내용을 수정할 수 없고\n첨부를 추가하거나 삭제할 수 없어요.'
+        }
         hasSecondary
-        type="danger"
-        onConfirm={handleConfirmDelete}
+        confirmLabel="검토 시작"
+        onConfirm={requestReview}
       />
-
       <ConfirmModal
-        open={isTagLimitExceeded}
-        onOpenChange={setIsTagLimitExceeded}
-        title="태그를 생성할 수 없습니다."
-        description="태그는 최대 10개까지 추가할 수 있습니다."
-        hasClose
+        open={isEndModalOpen}
+        onOpenChange={setIsEndModalOpen}
+        title="검토를 종료할까요?"
+        description={`${hasRemainingGap ? '아직 채우지 않은 빈틈이 있어요.\n' : ''}종료하면 이번 검토의 대화는 다시 볼 수 없어요.\n반영한 문장은 본문에 남아요.`}
+        hasSecondary
+        confirmLabel="검토 종료"
+        onConfirm={endReview}
       />
-    </>
-  );
-};
-
-const Divider = () => <span className={styles.divider} />;
-
-interface HoverTooltipProps {
-  title: string;
-  description?: string;
-  children: ReactNode;
-}
-
-const HoverTooltip = ({ title, description, children }: HoverTooltipProps) => {
-  return (
-    <div className={styles.tooltipWrapper}>
-      {children}
-      <div className={styles.tooltipBubble}>
-        <Tooltip title={title} description={description} />
-      </div>
+      {sidePanelSlot &&
+        createPortal(
+          <AiReviewPanel
+            key={reviewId}
+            reviewStatus={reviewStatus}
+            gaps={gaps}
+            selectedGapId={selectedGapId}
+            isDetailOpen={isDetailOpen}
+            hoveredGapId={hoveredGapId}
+            onSelectGap={handleSelectGap}
+            onCloseDetail={handleCloseDetail}
+            onSubmitAnswer={submitAnswer}
+            onReflect={reflect}
+            onCancelReflect={closePreview}
+            onInsert={insert}
+          />,
+          sidePanelSlot,
+        )}
     </div>
   );
 };

@@ -63,7 +63,7 @@ export const MemoTabProvider = ({ children }: { children: ReactNode }) => {
 
     updateTabs(remainingTabs);
     navigate(
-      nextTab === undefined ? PATH.MEMOS : `${PATH.MEMOS}/${nextTab.memoId}`,
+      nextTab === undefined ? PATH.ROOT : `${PATH.MEMO}/${nextTab.memoId}`,
       { replace: true },
     );
   };

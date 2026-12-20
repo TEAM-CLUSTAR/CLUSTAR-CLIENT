@@ -144,72 +144,19 @@ export const pannelList = style({
 });
 
 export const pannelItem = style({
-  position: 'relative',
-  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
 });
 
 export const mypagePannelItem = style([
   pannelItem,
   {
     height: '8rem',
-    display: 'flex',
-    alignItems: 'center',
+    justifyContent: 'center',
   },
 ]);
-
-export const tooltip = style({
-  display: 'none',
-  position: 'absolute',
-  top: '45%',
-  left: 'calc(100% + 1.4rem)',
-  marginLeft: '1.2rem',
-
-  transform: 'translateY(-50%)',
-  zIndex: zIndex.tooltip,
-  whiteSpace: 'nowrap',
-  pointerEvents: 'none',
-
-  selectors: {
-    [`${collapsedSidebar} ${pannelItem}:hover &`]: {
-      display: 'block',
-    },
-  },
-});
 
 export const footerSection = style({
   marginTop: 'auto',
   flexShrink: 0,
-});
-
-export const tagAccordionItem = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '0.4rem',
-});
-
-export const tagBranchContainer = style({
-  display: 'grid',
-  gridTemplateRows: '0fr',
-  opacity: 0,
-  visibility: 'hidden',
-  transition:
-    'grid-template-rows 0.2s ease, opacity 0.2s ease, visibility 0s 0.2s',
-  selectors: {
-    '&[data-state="open"]': {
-      gridTemplateRows: '1fr',
-      opacity: 1,
-      visibility: 'visible',
-      transitionDelay: '0s',
-    },
-  },
-  '@media': {
-    '(prefers-reduced-motion: reduce)': {
-      transition: 'none',
-    },
-  },
-});
-
-export const tagBranchInner = style({
-  minHeight: 0,
-  overflow: 'hidden',
 });

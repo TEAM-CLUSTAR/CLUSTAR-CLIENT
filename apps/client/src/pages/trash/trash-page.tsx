@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router';
 import { Icon } from '@cds/icon';
 import { Button, toast } from '@cds/ui';
 
-import { MEMOS_KEY } from '@pages/memos/apis/query-key';
+import { MEMOS_KEY } from '@pages/home/apis/query-key';
 
 import {
   useDeleteTrashMemo,
@@ -16,9 +16,9 @@ import {
   useRestoreMemo,
 } from '@shared/apis/trash/queries';
 import { TRASH_KEY } from '@shared/apis/trash/query-key';
-import emptyMemoImage from '@shared/assets/images/empty-state/empty-memo.svg';
+import Callout from '@shared/components/callout/callout';
 import ConfirmModal from '@shared/components/confirm-modal/confirm-modal';
-import EmptyView from '@shared/components/empty-view/empty-view';
+import EmptyState from '@shared/components/empty-state/empty-state';
 import Header from '@shared/components/header/header';
 import MemoCard from '@shared/components/memo-card/memo-card';
 import MemoCardGrid from '@shared/components/memo-card-grid/memo-card-grid';
@@ -79,7 +79,7 @@ const TrashPage = () => {
           action: {
             text: '보기',
             onClick: () =>
-              navigate(`${PATH.MEMOS}/${memoId}`, { state: { title } }),
+              navigate(`${PATH.MEMO}/${memoId}`, { state: { title } }),
           },
         });
       },
@@ -110,10 +110,11 @@ const TrashPage = () => {
           </Header>
           {hasMemos && (
             <div className={styles.notice}>
-              <Icon name="ic_info" size={20} color="brand" />
-              <p className={styles.noticeText}>
-                휴지통의 메모는 30일이 지나면 영구 삭제돼요.
-              </p>
+              <Callout
+                variant="info"
+                icon={<Icon name="info" size={20} color="brand" />}
+                description="휴지통의 메모는 30일이 지나면 영구 삭제돼요."
+              />
             </div>
           )}
           <ConfirmModal
@@ -142,9 +143,9 @@ const TrashPage = () => {
       }
     >
       {totalCount === 0 ? (
-        <EmptyView
-          imgSrc={emptyMemoImage}
-          title="휴지통이 비어 있어요."
+        <EmptyState
+          icon="ic_trash_16"
+          title="휴지통이 비어 있어요"
           description="지운 메모는 여기에 30일 동안 보관돼요."
         />
       ) : (

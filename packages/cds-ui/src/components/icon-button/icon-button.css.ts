@@ -1,28 +1,6 @@
-import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 
-import { color, radius, spacing, zIndex } from '@cds/token/v2';
-
-export const container = style({
-  position: 'relative',
-  display: 'inline-flex',
-});
-
-export const tooltip = style({
-  position: 'absolute',
-  top: `calc(100% + ${spacing[4]})`,
-  left: '50%',
-  transform: 'translateX(-50%)',
-  zIndex: zIndex.tooltip,
-  display: 'none',
-  pointerEvents: 'none',
-
-  selectors: {
-    [`${container}:hover &, ${container}:has(:focus-visible) &`]: {
-      display: 'block',
-    },
-  },
-});
+import { color, radius } from '@cds/token/v2';
 
 export const button = recipe({
   base: {

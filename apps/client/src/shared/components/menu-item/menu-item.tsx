@@ -8,8 +8,8 @@ interface MenuItemProps extends Pick<
   ButtonHTMLAttributes<HTMLButtonElement>,
   'onClick' | 'disabled'
 > {
-  'data-state'?: 'open' | 'closed';
   iconName: IconName;
+  isExpanded?: boolean;
   content?: string;
   isSelected?: boolean;
   size?: 'sm' | 'lg';
@@ -19,6 +19,7 @@ const MenuItem = ({
   iconName,
   content,
   isSelected,
+  isExpanded,
   size = 'lg',
   ...props
 }: MenuItemProps) => {
@@ -26,13 +27,14 @@ const MenuItem = ({
     <button
       {...props}
       type="button"
+      aria-expanded={isExpanded}
       className={styles.container({ isSelected })}
     >
       <Icon name={iconName} size={size === 'lg' ? 32 : 24} />
       {content != null && (
         <span className={styles.text({ size, isSelected })}>{content}</span>
       )}
-      {props['data-state'] !== undefined && (
+      {isExpanded !== undefined && (
         <div className={styles.chevronContainer}>
           <Icon
             name="ic_chevron_down"

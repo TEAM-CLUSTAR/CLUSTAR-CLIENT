@@ -5,6 +5,7 @@ export { default as FloatingButton } from './floating-button/floating-button';
 export { default as IconButton } from './icon-button/icon-button';
 export { default as ImageContainer } from './image-container/image-container';
 export { default as Modal } from './modal/modal';
+export { default as Popover, popoverVars } from './popover/popover';
 export { default as Tag } from './tag/tag';
 export { default as TextContent } from './text-content/text-content';
 export { default as Title } from './title/title';

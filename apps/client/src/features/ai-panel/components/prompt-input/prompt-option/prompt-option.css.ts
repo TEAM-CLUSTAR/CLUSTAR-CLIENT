@@ -16,10 +16,6 @@ export const container = style({
   height: '4rem',
 });
 
-export const optionContainer = style({
-  position: 'relative',
-});
-
 export const optionItem = recipe({
   base: {
     display: 'flex',
@@ -44,9 +40,4 @@ export const optionItem = recipe({
       },
     },
   },
-});
-
-export const popoverContainer = style({
-  position: 'absolute',
-  bottom: 'calc(100% + 0.8rem)',
 });

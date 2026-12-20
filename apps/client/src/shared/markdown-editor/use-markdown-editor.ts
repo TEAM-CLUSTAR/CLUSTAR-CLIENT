@@ -45,6 +45,7 @@ import {
 export type MarkdownEditorOptions = {
   value: string;
   onChange: (value: string) => void;
+  isReadOnly?: boolean;
 };
 
 export type MarkdownEditorApi = {
@@ -57,10 +58,11 @@ export type MarkdownEditorApi = {
 
 type InputBindings = {
   ref: RefObject<HTMLDivElement | null>;
-  contentEditable: true;
+  contentEditable: boolean;
   suppressContentEditableWarning: true;
   role: 'textbox';
   'aria-multiline': true;
+  'aria-readonly': boolean;
   onInput: () => void;
   onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
   onCompositionStart: () => void;
@@ -85,6 +87,7 @@ const INLINE_SHORTCUTS: Readonly<Record<string, InlineTag>> = {
 export function useMarkdownEditor({
   value,
   onChange,
+  isReadOnly = false,
 }: MarkdownEditorOptions): MarkdownEditorApi {
   const ref = useRef<HTMLDivElement>(null);
   /** 우리가 마지막으로 내보낸 마크다운. */
@@ -111,7 +114,7 @@ export function useMarkdownEditor({
 
   const publish = useCallback(() => {
     const container = ref.current;
-    if (container === null) {
+    if (container === null || isReadOnly) {
       return;
     }
 
@@ -129,7 +132,7 @@ export function useMarkdownEditor({
 
     onChange(markdown);
     syncActiveType();
-  }, [onChange, syncActiveType]);
+  }, [isReadOnly, onChange, syncActiveType]);
 
   useLayoutEffect(() => {
     const container = ref.current;
@@ -173,7 +176,7 @@ export function useMarkdownEditor({
   const setBlockType = useCallback(
     (type: BlockType) => {
       const container = ref.current;
-      if (container === null) {
+      if (container === null || isReadOnly) {
         return;
       }
 
@@ -194,7 +197,7 @@ export function useMarkdownEditor({
       }
       publish();
     },
-    [publish],
+    [isReadOnly, publish],
   );
 
   /**
@@ -338,10 +341,11 @@ export function useMarkdownEditor({
   const getInputProps = useCallback(
     (): InputBindings => ({
       ref,
-      contentEditable: true,
+      contentEditable: !isReadOnly,
       suppressContentEditableWarning: true,
       role: 'textbox',
       'aria-multiline': true,
+      'aria-readonly': isReadOnly,
       onInput: publish,
       onCompositionStart: () => {
         isComposingRef.current = true;
@@ -408,7 +412,14 @@ export function useMarkdownEditor({
       onKeyUp: syncActiveType,
       onMouseUp: syncActiveType,
     }),
-    [applyInputRule, clearBlockType, publish, splitBlock, syncActiveType],
+    [
+      applyInputRule,
+      clearBlockType,
+      isReadOnly,
+      publish,
+      splitBlock,
+      syncActiveType,
+    ],
   );
 
   return {

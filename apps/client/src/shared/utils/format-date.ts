@@ -2,6 +2,8 @@ interface DatePartsTypes {
   year: string;
   month: string;
   day: string;
+  hours: string;
+  minutes: string;
 }
 
 // @TODO: format 함수를 하나로 만들기(확장성)
@@ -11,6 +13,8 @@ const getDateParts = (dateString: string): DatePartsTypes => {
     year: date.getFullYear().toString(),
     month: (date.getMonth() + 1).toString().padStart(2, '0'),
     day: date.getDate().toString().padStart(2, '0'),
+    hours: date.getHours().toString().padStart(2, '0'),
+    minutes: date.getMinutes().toString().padStart(2, '0'),
   };
 };
 
@@ -76,4 +80,16 @@ export const formatMonthDayOrFullDate = (dateString: string): string => {
   const isThisYear = year === new Date().getFullYear().toString();
 
   return isThisYear ? `${month}.${day}` : `${year}.${month}.${day}`;
+};
+
+/**
+ * ISO 8601 날짜 문자열을 YYYY년 M월 D일 HH:MM 형식으로 변환
+ * @param dateString - ISO 8601 형식의 날짜 문자열 (예: "2026-11-28T20:53:30.477357")
+ * @returns YYYY년 M월 D일 HH:MM 형식의 날짜 문자열 (예: "2026년 11월 28일 20:53")
+ */
+export const formatDateTime = (dateString: string): string => {
+  if (!dateString) return '';
+
+  const { year, month, day, hours, minutes } = getDateParts(dateString);
+  return `${year}년 ${Number(month)}월 ${Number(day)}일 ${hours}:${minutes}`;
 };
