@@ -167,7 +167,7 @@ const ReviewEditorLayer = ({
       )}
       {tooltip && (
         <div className={styles.tooltip} style={tooltip}>
-          <Tooltip title="채팅 시작하기" />
+          <Tooltip text="채팅 시작하기" align="start" isOpen />
         </div>
       )}
     </div>

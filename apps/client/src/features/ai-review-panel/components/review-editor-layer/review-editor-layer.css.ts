@@ -26,7 +26,7 @@ export const deleteButton = style({
 
 export const tooltip = style({
   position: 'absolute',
-  transform: `translateY(calc(-100% - ${spacing[4]}))`,
+  display: 'flex',
 });
 
 const HIGHLIGHT = {

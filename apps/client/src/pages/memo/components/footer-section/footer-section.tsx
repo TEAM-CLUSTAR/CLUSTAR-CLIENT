@@ -1,5 +1,5 @@
 import { Icon } from '@cds/icon';
-import { Button, IconButton } from '@cds/ui';
+import { Button, IconButton, Tooltip } from '@cds/ui';
 
 import * as styles from './footer-section.css';
 
@@ -47,13 +47,18 @@ const FooterSection = ({
               검토 종료
             </Button>
           ) : (
-            <Button
-              icon={<Icon name="ai_symbol" size={16} color="inverse" />}
-              disabled={isAnalyzing || charCount < 300}
-              onClick={onRequestReview}
+            <Tooltip
+              text="300자 이상일 때 검토할 수 있어요"
+              disabled={isAnalyzing || charCount >= 300}
             >
-              검토하기
-            </Button>
+              <Button
+                icon={<Icon name="ai_symbol" size={16} color="inverse" />}
+                disabled={isAnalyzing || charCount < 300}
+                onClick={onRequestReview}
+              >
+                검토하기
+              </Button>
+            </Tooltip>
           )}
         </div>
       </div>

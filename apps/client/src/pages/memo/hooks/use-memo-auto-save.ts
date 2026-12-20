@@ -305,7 +305,7 @@ export const useMemoAutoSave = ({
   };
 
   const applySavedContent = (content: string) => {
-    setDraft({ ...memo, content });
+    updateDraft({ ...getLatestMemo(), content });
 
     if (savedMemoId !== null) {
       refreshSavedMemo(savedMemoId);
@@ -326,7 +326,7 @@ export const useMemoAutoSave = ({
       pendingSaveRef.current = null;
     }
 
-    await saveMemo.mutateAsync(memo);
+    await saveMemo.mutateAsync();
   };
 
   useEffect(() => {

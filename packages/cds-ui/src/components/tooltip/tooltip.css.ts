@@ -52,6 +52,9 @@ export const bubble = recipe({
     },
   },
   variants: {
+    isOpen: {
+      true: { display: 'block' },
+    },
     align: {
       center: {
         left: '50%',
