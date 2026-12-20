@@ -1,7 +1,9 @@
 import { ReactNode } from 'react';
 
 import { TagNode } from '@shared/apis/tag/type';
-import TreeLine from '@shared/components/tree-line/tree-line';
+import TreeLine, {
+  TreeBranchType,
+} from '@shared/components/tree-line/tree-line';
 import { TreeNode } from '@shared/utils/build-tree';
 
 import * as styles from './tag-tree.css';
@@ -11,71 +13,83 @@ export interface TagTreeItemState {
   isExpanded: boolean;
 }
 
-type TagTreeVariant = 'menu' | 'checkbox';
-
 interface TagTreeProps {
   tags: TreeNode<TagNode>[];
-  variant?: TagTreeVariant;
   expandedIds: ReadonlySet<number>;
   renderItem: (tag: TreeNode<TagNode>, state: TagTreeItemState) => ReactNode;
 }
 
-interface TagTreeItemProps extends Omit<TagTreeProps, 'tags' | 'variant'> {
+interface TagTreeItemProps extends Omit<TagTreeProps, 'tags'> {
   tag: TreeNode<TagNode>;
-  variant: TagTreeVariant;
+  branches: TreeBranchType[];
 }
+
+const toAncestorBranch = (branch: TreeBranchType): TreeBranchType => {
+  if (branch === 'branch' || branch === 'line') {
+    return 'line';
+  }
+
+  return 'none';
+};
+
+const getChildBranches = (
+  parentBranches: TreeBranchType[],
+  isLastChild: boolean,
+): TreeBranchType[] => [
+  ...parentBranches.map(toAncestorBranch),
+  isLastChild ? 'last' : 'branch',
+];
 
 const TagTreeItem = ({
   tag,
-  variant,
+  branches,
   expandedIds,
   renderItem,
 }: TagTreeItemProps) => {
   const hasChildren = tag.children.length > 0;
   const isExpanded = expandedIds.has(tag.tagId);
+  const lastChildIndex = tag.children.length - 1;
 
   return (
-    <TreeLine.Item>
-      {renderItem(tag, { hasChildren, isExpanded })}
+    <li className={styles.item}>
+      <div className={styles.row}>
+        {branches.length > 0 && <TreeLine branches={branches} />}
+        <div className={styles.content}>
+          {renderItem(tag, { hasChildren, isExpanded })}
+        </div>
+      </div>
       {hasChildren && (
         <div className={styles.branchContainer({ isExpanded })}>
-          <div className={styles.branchInner({ variant })}>
-            <TreeLine.Branch>
-              {tag.children.map((child) => (
-                <TagTreeItem
-                  key={child.tagId}
-                  tag={child}
-                  variant={variant}
-                  expandedIds={expandedIds}
-                  renderItem={renderItem}
-                />
-              ))}
-            </TreeLine.Branch>
-          </div>
+          <ul className={styles.branchInner}>
+            {tag.children.map((child, index) => (
+              <TagTreeItem
+                key={child.tagId}
+                tag={child}
+                branches={getChildBranches(branches, index === lastChildIndex)}
+                expandedIds={expandedIds}
+                renderItem={renderItem}
+              />
+            ))}
+          </ul>
         </div>
       )}
-    </TreeLine.Item>
+    </li>
   );
 };
 
-const TagTree = ({
-  tags,
-  variant = 'menu',
-  expandedIds,
-  renderItem,
-}: TagTreeProps) => {
+const TagTree = ({ tags, expandedIds, renderItem }: TagTreeProps) => {
   return (
-    <TreeLine>
+    <ul className={styles.root}>
       {tags.map((tag) => (
         <TagTreeItem
           key={tag.tagId}
           tag={tag}
-          variant={variant}
+          branches={[]}
           expandedIds={expandedIds}
           renderItem={renderItem}
         />
       ))}
-    </TreeLine>
+    </ul>
   );
 };
 
