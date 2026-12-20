@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { Icon } from '@cds/icon';
 import { IconButton, Tag, Tooltip } from '@cds/ui';
 
@@ -7,24 +9,21 @@ import * as styles from './gap-detail-header.css';
 
 interface GapDetailHeaderProps {
   gap: Gap;
-  isExpanded: boolean;
   currentPage: number;
   totalPages: number;
   onBackToList: () => void;
   onPageChange: (page: number) => void;
-  onToggleExpand: () => void;
 }
 
 const GapDetailHeader = ({
   gap,
-  isExpanded,
   currentPage,
   totalPages,
   onBackToList,
   onPageChange,
-  onToggleExpand,
 }: GapDetailHeaderProps) => {
-  const { category, categoryColor, title, reason, evidence } = gap;
+  const { category, categoryColor, title, reason, evidence, messages } = gap;
+  const [isExpanded, setIsExpanded] = useState(messages.length === 0);
 
   return (
     <header className={styles.container}>
@@ -68,7 +67,7 @@ const GapDetailHeader = ({
             className={styles.expandButton}
             aria-label="빈틈 설명"
             aria-expanded={isExpanded}
-            onClick={onToggleExpand}
+            onClick={() => setIsExpanded((prev) => !prev)}
           >
             <Icon
               name={isExpanded ? 'ic_chevron_up' : 'ic_chevron_down'}

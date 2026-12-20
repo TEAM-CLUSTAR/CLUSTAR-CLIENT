@@ -44,7 +44,6 @@ const AiReviewPanel = ({
   const [selectedTab, setSelectedTab] = useState<ReviewTab>('remaining');
   const [selectedGapId, setSelectedGapId] = useState<number>();
   const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(true);
   const [drafts, setDrafts] = useState<Record<number, string>>({});
 
   const isReviewing = reviewStatus === 'reviewing';
@@ -63,7 +62,6 @@ const AiReviewPanel = ({
   const handleOpenGap = (gap: Gap) => {
     setSelectedGapId(gap.findingId);
     setIsDetailOpen(true);
-    setIsExpanded(gap.messages.length === 0);
   };
 
   const handleOpenNextGap = () => {
@@ -84,7 +82,6 @@ const AiReviewPanel = ({
 
     onSubmitAnswer(detailGap.findingId, draft.trim());
     setDrafts((prev) => ({ ...prev, [detailGap.findingId]: '' }));
-    setIsExpanded(false);
   };
 
   return (
@@ -100,13 +97,12 @@ const AiReviewPanel = ({
       {detailGap ? (
         <>
           <GapDetailHeader
+            key={`${detailGap.findingId}-${detailGap.messages.length > 0}`}
             gap={detailGap}
-            isExpanded={isExpanded}
             currentPage={selectedIndex + 1}
             totalPages={gaps.length}
             onBackToList={() => setIsDetailOpen(false)}
             onPageChange={(page) => handleOpenGap(gaps[page - 1])}
-            onToggleExpand={() => setIsExpanded((prev) => !prev)}
           />
           <ReviewChat
             gap={detailGap}
