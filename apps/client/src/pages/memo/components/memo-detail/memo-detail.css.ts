@@ -57,3 +57,7 @@ export const saveErrorCallout = style({
   margin: '0 auto',
   padding: `${spacing[12]} ${spacing[24]} 0`,
 });
+
+export const hiddenInput = style({
+  display: 'none',
+});

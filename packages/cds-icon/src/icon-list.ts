@@ -8,6 +8,7 @@ export const iconNames = [
   'clock',
   'close',
   'error',
+  'file',
   'ic_ai',
   'ic_ai_blue',
   'ic_ai_blue_36',

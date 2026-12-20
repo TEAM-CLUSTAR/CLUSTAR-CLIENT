@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { MEMOS_KEY } from '@pages/home/apis/query-key';
-import { MemoType } from '@pages/memo/types/memo-type';
+import { FileType, ImageType, MemoType } from '@pages/memo/types/memo-type';
 
 import { MEMO_QUERY_OPTION } from '../apis/queries';
 import { MEMO_KEY } from '../apis/query-key';
@@ -19,9 +19,14 @@ interface UseMemoAutoSaveParams {
   savedMemo: MemoType | undefined;
 }
 
+type ConfirmedAttachments = {
+  images: Map<string, ImageType>;
+  files: Map<string, FileType>;
+};
+
 type SaveResult = {
   savedMemoId: number;
-  savedAttachments: Pick<MemoType, 'images' | 'files'> | null;
+  confirmedAttachments: ConfirmedAttachments | null;
 };
 
 const toMemoBody = (memo: MemoType) => ({
@@ -75,6 +80,35 @@ const hasUploadedAttachment = (memo: MemoType) =>
   memo.images.some((image) => image.status === 'uploaded') ||
   memo.files.some((file) => file.status === 'uploaded');
 
+const getImageId = (image: ImageType) =>
+  image.status === 'saved' ? image.imageId : null;
+
+const getFileId = (file: FileType) =>
+  file.status === 'saved' ? file.fileId : null;
+
+const matchConfirmed = <TAttachment extends ImageType | FileType>(
+  sent: TAttachment[],
+  saved: TAttachment[],
+  getId: (attachment: TAttachment) => number | null,
+) => {
+  const sentIds = new Set(sent.map(getId));
+  const created = saved.filter((attachment) => !sentIds.has(getId(attachment)));
+  const uploaded = sent.filter(
+    (attachment) => attachment.status === 'uploaded',
+  );
+
+  if (created.length !== uploaded.length) {
+    return new Map<string, TAttachment>();
+  }
+
+  return new Map(
+    uploaded.map((attachment, index) => [
+      attachment.clientId,
+      { ...created[index], clientId: attachment.clientId },
+    ]),
+  );
+};
+
 const readSavedMemo = <TSavedMemo>(response: { data?: TSavedMemo }) => {
   if (response.data === undefined) {
     throw new Error('메모 저장 응답에 data가 없어요.');
@@ -92,6 +126,8 @@ export const useMemoAutoSave = ({
   const patchMemo = useMutation(MEMO_QUERY_OPTION.PATCH());
 
   const [draft, setDraft] = useState<MemoType | null>(null);
+  // 업로드처럼 렌더 이후에 끝나는 변경도 가장 최근 입력 위에 쌓이도록 최신 draft를 함께 들고 있음
+  const draftRef = useRef<MemoType | null>(null);
   const [savedMemoId, setSavedMemoId] = useState(memoId);
   // 저장은 한 줄로 차례대로 실행되므로, 실행 시점에 이 값을 읽으면 새 메모를 두 번 만들지 않음
   const savedMemoIdRef = useRef(memoId);
@@ -99,12 +135,12 @@ export const useMemoAutoSave = ({
   const pendingSaveRef = useRef<(() => void) | null>(null);
 
   /**
-   * 저장 직후 상세를 다시 받아 저장된 첨부로 변경
+   * 저장 직후 상세를 다시 받아, 이번에 보낸 업로드 첨부가 어떤 id로 저장됐는지 확인
    */
-  const readSavedAttachments = async (
+  const readConfirmedAttachments = async (
     memoToSave: MemoType,
     targetMemoId: number,
-  ) => {
+  ): Promise<ConfirmedAttachments | null> => {
     if (!hasUploadedAttachment(memoToSave)) {
       return null;
     }
@@ -116,7 +152,10 @@ export const useMemoAutoSave = ({
       }),
     );
 
-    return { images: savedDetail.images, files: savedDetail.files };
+    return {
+      images: matchConfirmed(memoToSave.images, savedDetail.images, getImageId),
+      files: matchConfirmed(memoToSave.files, savedDetail.files, getFileId),
+    };
   };
 
   const createMemo = async (memoToSave: MemoType) => {
@@ -141,7 +180,8 @@ export const useMemoAutoSave = ({
 
   const saveMemo = useMutation({
     scope: AUTO_SAVE_SCOPE,
-    mutationFn: async (memoToSave: MemoType): Promise<SaveResult | null> => {
+    mutationFn: async (): Promise<SaveResult | null> => {
+      const memoToSave = getLatestMemo();
       const existingMemoId = savedMemoIdRef.current;
 
       if (existingMemoId === null && !hasContent(memoToSave)) {
@@ -155,7 +195,10 @@ export const useMemoAutoSave = ({
 
       return {
         savedMemoId: targetMemoId,
-        savedAttachments: await readSavedAttachments(memoToSave, targetMemoId),
+        confirmedAttachments: await readConfirmedAttachments(
+          memoToSave,
+          targetMemoId,
+        ),
       };
     },
     onSuccess: (result) => {
@@ -165,12 +208,19 @@ export const useMemoAutoSave = ({
 
       setSavedMemoId(result.savedMemoId);
 
-      if (result.savedAttachments !== null) {
-        setDraft((previousDraft) =>
-          previousDraft === null
-            ? previousDraft
-            : { ...previousDraft, ...result.savedAttachments },
-        );
+      const latestDraft = draftRef.current;
+      const confirmed = result.confirmedAttachments;
+
+      if (confirmed !== null && latestDraft !== null) {
+        updateDraft({
+          ...latestDraft,
+          images: latestDraft.images.map(
+            (image) => confirmed.images.get(image.clientId) ?? image,
+          ),
+          files: latestDraft.files.map(
+            (file) => confirmed.files.get(file.clientId) ?? file,
+          ),
+        });
       }
 
       queryClient.invalidateQueries({
@@ -185,7 +235,14 @@ export const useMemoAutoSave = ({
 
   const memo = draft ?? savedMemo ?? EMPTY_MEMO;
 
-  const scheduleAutoSave = (nextMemo: MemoType) => {
+  const updateDraft = (nextDraft: MemoType) => {
+    draftRef.current = nextDraft;
+    setDraft(nextDraft);
+  };
+
+  const getLatestMemo = () => draftRef.current ?? savedMemo ?? EMPTY_MEMO;
+
+  const scheduleAutoSave = () => {
     if (saveTimerRef.current !== null) {
       clearTimeout(saveTimerRef.current);
     }
@@ -193,7 +250,7 @@ export const useMemoAutoSave = ({
     const runScheduledSave = () => {
       saveTimerRef.current = null;
       pendingSaveRef.current = null;
-      saveMemo.mutate(nextMemo);
+      saveMemo.mutate();
     };
 
     pendingSaveRef.current = runScheduledSave;
@@ -201,23 +258,49 @@ export const useMemoAutoSave = ({
   };
 
   const editMemo = (changes: Partial<MemoType>) => {
-    const nextMemo = { ...memo, ...changes };
+    const nextMemo = { ...getLatestMemo(), ...changes };
 
-    setDraft(nextMemo);
+    updateDraft(nextMemo);
 
     if (saveMemo.isError) {
       return;
     }
 
-    scheduleAutoSave(nextMemo);
+    scheduleAutoSave();
+  };
+
+  /** 업로드가 끝난 첨부를 최신 메모의 첨부 뒤에 붙임 */
+  const appendAttachments = ({
+    images,
+    files,
+  }: Pick<MemoType, 'images' | 'files'>) => {
+    const latestMemo = getLatestMemo();
+
+    editMemo({
+      images: [...latestMemo.images, ...images],
+      files: [...latestMemo.files, ...files],
+    });
+  };
+
+  const removeImage = (clientId: string) => {
+    editMemo({
+      images: getLatestMemo().images.filter(
+        (image) => image.clientId !== clientId,
+      ),
+    });
+  };
+
+  const removeFile = (clientId: string) => {
+    editMemo({
+      files: getLatestMemo().files.filter((file) => file.clientId !== clientId),
+    });
   };
 
   const retrySave = () => {
-    saveMemo.mutate(memo);
+    saveMemo.mutate();
   };
 
   useEffect(() => {
-    // 아직 저장되지 않은 입력이 남아 있으면 화면을 떠나기 전에 즉시 저장
     return () => {
       if (saveTimerRef.current !== null) {
         clearTimeout(saveTimerRef.current);
@@ -233,6 +316,9 @@ export const useMemoAutoSave = ({
     hasDraft: draft !== null,
     isSaving: saveMemo.isPending,
     editMemo,
+    appendAttachments,
+    removeImage,
+    removeFile,
     retrySave,
     saveError: saveMemo.error,
   };

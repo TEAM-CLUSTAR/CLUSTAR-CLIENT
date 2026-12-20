@@ -32,7 +32,15 @@ export const toMemoDetail = (response: GetMemoResponse): MemoType => {
   return {
     ...memoDetail,
     tagList: memoDetail.tagList.filter(isNormalTag),
-    images: memoDetail.images.map((image) => ({ ...image, status: 'saved' })),
-    files: memoDetail.files.map((file) => ({ ...file, status: 'saved' })),
+    images: memoDetail.images.map((image) => ({
+      ...image,
+      status: 'saved',
+      clientId: `image-${image.imageId}`,
+    })),
+    files: memoDetail.files.map((file) => ({
+      ...file,
+      status: 'saved',
+      clientId: `file-${file.fileId}`,
+    })),
   };
 };
