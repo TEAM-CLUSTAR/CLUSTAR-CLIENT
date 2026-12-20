@@ -1,4 +1,11 @@
 import { ChangeEvent, useRef, useState } from 'react';
+import {
+  AiReviewPanel,
+  ReviewEditorLayer,
+  useAiReview,
+} from '@features/ai-review-panel';
+import { createPortal } from 'react-dom';
+import { useOutletContext } from 'react-router';
 
 import { Icon } from '@cds/icon';
 import { Popover, toast } from '@cds/ui';
@@ -29,6 +36,7 @@ interface MemoDetailProps {
 }
 
 const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
+  const sidePanelSlot = useOutletContext<HTMLElement | null>();
   const {
     memo,
     savedMemoId,
@@ -39,10 +47,29 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
     removeImage,
     removeFile,
     retrySave,
+    flushSave,
+    applySavedContent,
   } = useMemoAutoSave({
     memoId: initialMemo.memoId,
     savedMemo: initialMemo,
   });
+  const {
+    reviewStatus,
+    requestReview,
+    gaps,
+    submitAnswer,
+    reflect,
+    closePreview,
+    changeRefinedText,
+    insert,
+  } = useAiReview({
+    memoId: savedMemoId,
+    flushSave,
+    onInserted: applySavedContent,
+  });
+  const [selectedGapId, setSelectedGapId] = useState<number>();
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [hoveredGapId, setHoveredGapId] = useState<number>();
   const tagEditor = useMemoTagEditor({ tagList: memo.tagList, editMemo });
   const [isTagPickerOpen, setIsTagPickerOpen] = useState(false);
   const tagListRef = useRef<HTMLDivElement>(null);
@@ -64,6 +91,24 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
       onUploaded: appendAttachments,
     });
   const attachmentInputRef = useRef<HTMLInputElement>(null);
+
+  const isEditLocked =
+    reviewStatus === 'reviewing' || reviewStatus === 'completed';
+
+  const detailGapId = isDetailOpen ? selectedGapId : undefined;
+
+  const handleSelectGap = (findingId?: number) => {
+    if (detailGapId !== undefined && detailGapId !== findingId) {
+      closePreview(detailGapId);
+    }
+    setSelectedGapId(findingId);
+    setIsDetailOpen(findingId !== undefined);
+  };
+
+  const handleCloseDetail = () => {
+    if (detailGapId !== undefined) closePreview(detailGapId);
+    setIsDetailOpen(false);
+  };
 
   const handleAddAttachment = () => {
     attachmentInputRef.current?.click();
@@ -118,6 +163,7 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
             onRemoveTag={tagEditor.deselectTag}
             tagListRef={tagListRef}
             tagFieldRef={tagFieldRef}
+            isReadOnly={isEditLocked}
           />
           <Popover
             open={isTagPickerOpen}
@@ -146,10 +192,22 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
         </article>
         <hr className={styles.divider} />
         <article className={styles.metaEditorContainer}>
-          <EditorSection
-            value={memo.content}
-            onChange={(content) => editMemo({ content })}
-          />
+          <ReviewEditorLayer
+            content={memo.content}
+            gaps={gaps}
+            detailGapId={detailGapId}
+            hoveredGapId={hoveredGapId}
+            onHoverGap={setHoveredGapId}
+            onOpenGap={handleSelectGap}
+            onChangeRefinedText={changeRefinedText}
+            onCancelReflect={closePreview}
+          >
+            <EditorSection
+              value={memo.content}
+              onChange={(content) => editMemo({ content })}
+              isReadOnly={isEditLocked}
+            />
+          </ReviewEditorLayer>
           <AttachmentSection
             files={memo.files}
             images={memo.images}
@@ -167,8 +225,9 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
           fileCount={memo.files.length}
           imageCount={memo.images.length}
           charCount={memo.content.length}
-          isReviewing={false}
+          isReviewing={isEditLocked}
           onAddAttachment={handleAddAttachment}
+          onRequestReview={requestReview}
         />
         <input
           ref={attachmentInputRef}
@@ -179,6 +238,23 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
           onChange={handleAttachmentChange}
         />
       </div>
+      {sidePanelSlot &&
+        createPortal(
+          <AiReviewPanel
+            reviewStatus={reviewStatus}
+            gaps={gaps}
+            selectedGapId={selectedGapId}
+            isDetailOpen={isDetailOpen}
+            hoveredGapId={hoveredGapId}
+            onSelectGap={handleSelectGap}
+            onCloseDetail={handleCloseDetail}
+            onSubmitAnswer={submitAnswer}
+            onReflect={reflect}
+            onCancelReflect={closePreview}
+            onInsert={insert}
+          />,
+          sidePanelSlot,
+        )}
     </div>
   );
 };

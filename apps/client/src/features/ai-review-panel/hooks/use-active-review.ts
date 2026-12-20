@@ -1,6 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { AI_REVIEW_QUERY_OPTION } from '../apis/queries';
+import { AI_REVIEW_KEY } from '../apis/query-key';
 import type { FindingResponse } from '../apis/type';
 import type { ReviewStatus } from '../types/ai-review-panel.types';
 
@@ -42,12 +48,11 @@ export const useActiveReview = ({
       };
     });
 
-  const {
-    mutate: startReview,
-    isPending: isReviewing,
-    isError: isStartFailed,
-  } = useMutation({
-    ...AI_REVIEW_QUERY_OPTION.START(),
+  const isReviewing =
+    useIsMutating({ mutationKey: AI_REVIEW_KEY.START(memoId ?? 0) }) > 0;
+
+  const { mutate: startReview, isError: isStartFailed } = useMutation({
+    ...AI_REVIEW_QUERY_OPTION.START(memoId ?? 0),
     onMutate: flushSave,
     onSuccess: async ({ code, msg, data: newReview }) => {
       if (memoId === null || !newReview) return;

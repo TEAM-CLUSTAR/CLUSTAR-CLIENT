@@ -39,7 +39,7 @@ const RefinePreview = ({
     <section className={styles.container}>
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <Icon name="ic_ai_symbol" size={16} color="brand" />
+          <Icon name="ai_symbol" size={16} color="brand" />
           <h3 className={styles.title}>내 답을 문서 문장으로 다듬었어요</h3>
         </div>
         <IconButton icon="ic_delete" label="닫기" onClick={onClose} />

@@ -140,9 +140,9 @@ export const AI_REVIEW_QUERY_OPTION = {
       throwOnError: false,
     }),
 
-  START: () =>
+  START: (memoId: number) =>
     mutationOptions({
-      mutationKey: AI_REVIEW_KEY.START(),
+      mutationKey: AI_REVIEW_KEY.START(memoId),
       mutationFn: startReview,
     }),
 

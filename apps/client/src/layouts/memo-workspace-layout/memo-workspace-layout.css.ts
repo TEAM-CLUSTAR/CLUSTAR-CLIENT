@@ -19,6 +19,7 @@ export const main = style({
 export const content = style({
   flex: 1,
   minHeight: 0,
+  overflowY: 'auto',
 });
 
 export const sidePanelSlot = style({

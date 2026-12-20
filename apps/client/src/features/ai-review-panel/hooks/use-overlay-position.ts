@@ -58,7 +58,7 @@ export const useOverlayPosition = ({
   useLayoutEffect(() => {
     const container = containerRef.current;
     const editor = container?.querySelector<HTMLElement>('[contenteditable]');
-    if (!container || !editor) return;
+    if (!container || !editor || gaps.length === 0) return;
 
     const place = () => {
       const { top } = container.getBoundingClientRect();

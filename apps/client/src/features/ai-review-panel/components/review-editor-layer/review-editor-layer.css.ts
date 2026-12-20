@@ -4,7 +4,6 @@ import { color, radius, spacing } from '@cds/token/v2';
 
 export const container = style({
   position: 'relative',
-  flex: '1 0 auto',
 });
 
 export const hovering = style({
@@ -16,6 +15,7 @@ export const preview = style({
   left: 0,
   right: 0,
   padding: `${spacing[12]} 0`,
+  scrollMargin: '4.1rem 0 8rem',
 });
 
 export const deleteButton = style({
