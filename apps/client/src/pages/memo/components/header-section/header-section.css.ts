@@ -42,6 +42,20 @@ export const crumb = style({
   whiteSpace: 'nowrap',
 });
 
+export const crumbButton = style({
+  borderRadius: radius.sm,
+  color: 'inherit',
+
+  ':hover': {
+    color: color.text.primary,
+  },
+
+  ':focus-visible': {
+    outline: `2px solid ${color.border.focus}`,
+    outlineOffset: '2px',
+  },
+});
+
 export const currentCrumb = style({
   color: color.text.primary,
   whiteSpace: 'nowrap',

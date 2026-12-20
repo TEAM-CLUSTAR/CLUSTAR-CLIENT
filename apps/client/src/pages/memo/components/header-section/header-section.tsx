@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { PATH } from '@router/path';
+import { useNavigate } from 'react-router';
 
 import { Icon } from '@cds/icon';
 import { IconButton } from '@cds/ui';
@@ -7,18 +9,14 @@ import { MemoTag } from '@pages/memo/types/memo-type';
 
 import * as styles from './header-section.css';
 
-const UNCATEGORIZED_CATEGORY = { key: 'uncategorized', name: '미분류' };
+const UNCATEGORIZED = '미분류';
 
-const getCategories = (tag?: MemoTag) => {
-  if (!tag) {
-    return [UNCATEGORIZED_CATEGORY];
-  }
-
-  return [...tag.parentTags, tag].map(({ tagId, name }) => ({
+const getTagCrumbs = (tag: MemoTag) =>
+  [...tag.parentTags, tag].map(({ tagId, name }) => ({
     key: String(tagId),
     name,
+    path: `${PATH.ROOT}?tag=${tagId}`,
   }));
-};
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
 
@@ -57,6 +55,7 @@ interface HeaderSectionProps {
 }
 
 const HeaderSection = ({ title, firstTag, saveStatus }: HeaderSectionProps) => {
+  const navigate = useNavigate();
   const scrollSentinelRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -80,12 +79,25 @@ const HeaderSection = ({ title, firstTag, saveStatus }: HeaderSectionProps) => {
       <header className={styles.container({ isScrolled })}>
         <nav aria-label="메모 위치">
           <ol className={styles.breadcrumb}>
-            {getCategories(firstTag).map((category) => (
-              <li key={category.key} className={styles.crumb}>
-                {category.name}
+            {firstTag ? (
+              getTagCrumbs(firstTag).map((crumb) => (
+                <li key={crumb.key} className={styles.crumb}>
+                  <button
+                    type="button"
+                    className={styles.crumbButton}
+                    onClick={() => navigate(crumb.path)}
+                  >
+                    {crumb.name}
+                  </button>
+                  <Icon name="chevron_right" size={16} color="disabled" />
+                </li>
+              ))
+            ) : (
+              <li className={styles.crumb}>
+                {UNCATEGORIZED}
                 <Icon name="chevron_right" size={16} color="disabled" />
               </li>
-            ))}
+            )}
             <li className={styles.currentCrumb} aria-current="page">
               {title}
             </li>
