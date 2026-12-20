@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Icon } from '@cds/icon';
 import { Button, InlineBanner } from '@cds/ui';
 
-import type { Gap } from '../../types/ai-review-panel.types';
+import type { Gap } from '../../../types/ai-review-panel.types';
 import ReviewUserMessage from './review-user-message/review-user-message';
 
 import * as styles from './review-chat.css';

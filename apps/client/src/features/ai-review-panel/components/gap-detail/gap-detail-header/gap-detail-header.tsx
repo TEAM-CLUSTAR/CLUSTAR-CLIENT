@@ -1,7 +1,7 @@
 import { Icon } from '@cds/icon';
 import { IconButton, Tag, Tooltip } from '@cds/ui';
 
-import type { Gap } from '../../types/ai-review-panel.types';
+import type { Gap } from '../../../types/ai-review-panel.types';
 
 import * as styles from './gap-detail-header.css';
 
