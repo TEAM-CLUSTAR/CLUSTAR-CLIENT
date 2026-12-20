@@ -514,6 +514,7 @@ export interface paths {
      *     AI가 생성한 메모일 경우 선택한 메모의 ID를 리스트로 반환합니다.
      *     AI가 생성한 메모가 아닐 경우 선택한 메모가 없으므로 빈 리스트를 반환합니다.
      *     태그는 리스트의 앞부터 우선순위가 높은 순서 입니다.
+     *     하위 태그는 parentTags에 상위 태그 경로(최상위 → 바로 위 부모)를 함께 반환합니다. 예: 개발 > 프론트엔드
      */
     get: operations['getOneDetailMemo'];
     put?: never;
@@ -634,7 +635,7 @@ export interface paths {
     };
     /**
      * 부모 태그 최대 10개 조회
-     * @description 사용자의 부모 태그 최대 10개를 생성일 오름차순으로 조회합니다.
+     * @description 사용자의 부모 태그 최대 10개를 최근 생성 순(생성일 내림차순)으로 조회합니다.
      */
     get: operations['getParentTags'];
     put?: never;
@@ -655,6 +656,7 @@ export interface paths {
     /**
      * 부모 태그 기반 하위 태그 조회
      * @description 부모 태그를 기준으로 자식 태그와 손자 태그를 계층 구조로 조회합니다.
+     *     자식/손자 태그는 각각 최근 생성 순(생성일 내림차순)으로 정렬됩니다.
      */
     get: operations['getChildAndGrandChildTags'];
     put?: never;
@@ -1737,8 +1739,8 @@ export interface components {
       images: components['schemas']['ImageInfo'][];
       /** @description 첨부 파일 정보 목록 */
       files: components['schemas']['FileInfo'][];
-      /** @description 메모에 딸린 태그들 */
-      tagList: components['schemas']['TagResponse'][];
+      /** @description 메모에 딸린 태그들 (직접 붙인 태그만, 상위 태그는 각 태그의 parentTags로 제공) */
+      tagList: components['schemas']['MemoTagInfo'][];
       /**
        * Format: date-time
        * @description 메모 생성 시각
@@ -1769,6 +1771,43 @@ export interface components {
        *     - DELETED: 영구 삭제됨 → 흐리게 표시, 클릭해도 이동 없음 (title은 AI 메모 생성 시점의 제목)
        */
       sourceMemos: components['schemas']['SourceMemoInfo'][];
+    };
+    /** @description 메모에 붙은 태그 */
+    MemoTagInfo: {
+      /**
+       * Format: int64
+       * @description 일반 태그 ID. AI 표시 태그는 null입니다.
+       * @example 3
+       */
+      tagId: number | null;
+      /**
+       * @description 태그 이름
+       * @example 프론트엔드
+       */
+      name: string;
+      /**
+       * @description 태그 색상
+       * @example violet
+       */
+      color: string;
+      /** @enum {string} */
+      type: 'NORMAL' | 'AI';
+      /** @description 상위 태그 경로 (최상위 → 바로 위 부모 순서). 최상위 태그와 AI 표시 태그는 빈 리스트 */
+      parentTags: components['schemas']['ParentTagInfo'][];
+    };
+    /** @description 상위 태그 */
+    ParentTagInfo: {
+      /**
+       * Format: int64
+       * @description 상위 태그 ID
+       * @example 1
+       */
+      tagId: number;
+      /**
+       * @description 상위 태그 이름
+       * @example 개발
+       */
+      name: string;
     };
     /** @description AI 생성 시 참고한 메모 */
     SourceMemoInfo: {
