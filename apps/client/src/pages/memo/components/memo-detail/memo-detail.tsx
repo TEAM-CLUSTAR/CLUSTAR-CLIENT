@@ -49,7 +49,7 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
           anchorRef={tagListRef}
           triggerRef={tagFieldRef}
           // TagPicker 안의 칩이 태그 목록 칩과 같은 자리에 오도록 맞춘 임시 값
-          offset={{ x: -18.5, y: -18.5 }}
+          offset={{ x: -17, y: -17 }}
           onOutsideClick={() => setIsTagPickerOpen(false)}
           onEscapeKeyDown={() => setIsTagPickerOpen(false)}
           className={styles.tagPickerPopover}
@@ -59,6 +59,8 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
             selectedTagIds={tagEditor.selectedTagIds}
             selectedTags={tagEditor.selectedTags}
             inputValue={tagEditor.tagInputValue}
+            errorMessage={tagEditor.tagInputError}
+            canCreateTag={tagEditor.canCreateTag}
             onChangeInput={tagEditor.handleTagInputChange}
             onSubmitInput={tagEditor.handleCreateTag}
             onToggleTag={tagEditor.handleToggleTag}

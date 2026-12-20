@@ -59,15 +59,21 @@ const MetaSection = ({
             <span>태그</span>
           </button>
           <div ref={tagListRef} className={styles.tagList} onClick={onTagClick}>
-            {selectedTags.map((tag) => (
-              <Tag
-                key={tag.tagId}
-                text={tag.label}
-                color={tag.color}
-                size="md"
-                onRemove={() => onRemoveTag(tag.tagId)}
-              />
-            ))}
+            {selectedTags.length ? (
+              <>
+                {selectedTags.map((tag) => (
+                  <Tag
+                    key={tag.tagId}
+                    text={tag.label}
+                    color={tag.color}
+                    size="md"
+                    onRemove={() => onRemoveTag(tag.tagId)}
+                  />
+                ))}
+              </>
+            ) : (
+              <Tag text="미분류" color="none" size="md" />
+            )}
           </div>
         </div>
       </div>

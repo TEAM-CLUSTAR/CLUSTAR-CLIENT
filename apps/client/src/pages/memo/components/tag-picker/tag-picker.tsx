@@ -10,7 +10,8 @@ import TagTree from '@shared/components/tag-tree/tag-tree';
 import { useTreeExpansion } from '@shared/hooks/use-tree-expansion';
 import { TreeNode } from '@shared/utils/build-tree';
 
-import TagPickerItem from './tag-picker-item';
+import InfoBox from './info-box/Info-box';
+import TagPickerItem from './tag-picker-item/tag-picker-item';
 
 import * as styles from './tag-picker.css';
 
@@ -24,6 +25,8 @@ interface TagPickerProps {
   selectedTagIds: ReadonlySet<number>;
   selectedTags: SelectedTag[];
   inputValue: string;
+  errorMessage?: string;
+  canCreateTag: boolean;
   onChangeInput: (value: string) => void;
   onSubmitInput: () => void;
   onToggleTag: (tagId: number) => void;
@@ -36,6 +39,8 @@ const TagPicker = ({
   selectedTagIds,
   selectedTags,
   inputValue,
+  errorMessage,
+  canCreateTag,
   onChangeInput,
   onSubmitInput,
   onToggleTag,
@@ -59,7 +64,7 @@ const TagPicker = ({
 
   return (
     <div className={styles.container}>
-      <div className={styles.field}>
+      <div className={styles.field({ hasError: errorMessage !== undefined })}>
         <div className={styles.chips}>
           {selectedTags.map((tag) => (
             <Tag
@@ -74,6 +79,7 @@ const TagPicker = ({
             <input
               className={styles.searchInput}
               aria-label="태그 입력"
+              aria-invalid={errorMessage !== undefined}
               value={inputValue}
               onChange={(event) => onChangeInput(event.target.value)}
               onKeyDown={handleInputKeyDown}
@@ -92,23 +98,42 @@ const TagPicker = ({
         )}
       </div>
 
-      <div role="listbox" aria-multiselectable className={styles.list}>
-        <TagTree
-          tags={allTags}
-          expandedIds={expandedIds}
-          renderItem={(tag, { hasChildren, isExpanded }) => (
-            <TagPickerItem
-              name={tag.name}
-              color={tag.color}
-              hasChildren={hasChildren}
-              isExpanded={isExpanded}
-              isSelected={selectedTagIds.has(tag.tagId)}
-              onClick={() => onToggleTag(tag.tagId)}
-              onToggleExpand={() => toggleCollapsed(tag.tagId)}
-            />
-          )}
+      {errorMessage && (
+        <InfoBox
+          type="error"
+          icon={<Icon name="warning" size={16} color="danger" />}
+          message={errorMessage}
         />
-      </div>
+      )}
+
+      {canCreateTag && (
+        <InfoBox
+          type="create"
+          icon={<Icon name="plus" size={16} color="brand" />}
+          message={`'${inputValue.trim()}' 새 태그 만들기`}
+          onClick={onSubmitInput}
+        />
+      )}
+
+      {allTags.length > 0 && (
+        <div role="listbox" aria-multiselectable className={styles.list}>
+          <TagTree
+            tags={allTags}
+            expandedIds={expandedIds}
+            renderItem={(tag, { hasChildren, isExpanded }) => (
+              <TagPickerItem
+                name={tag.name}
+                color={tag.color}
+                hasChildren={hasChildren}
+                isExpanded={isExpanded}
+                isSelected={selectedTagIds.has(tag.tagId)}
+                onClick={() => onToggleTag(tag.tagId)}
+                onToggleExpand={() => toggleCollapsed(tag.tagId)}
+              />
+            )}
+          />
+        </div>
+      )}
     </div>
   );
 };

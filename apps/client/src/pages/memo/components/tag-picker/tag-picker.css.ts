@@ -1,8 +1,7 @@
 import { style } from '@vanilla-extract/css';
+import { recipe } from '@vanilla-extract/recipes';
 
 import { color, radius, shadow, spacing, typography } from '@cds/token/v2';
-
-import { ITEM_HEIGHT } from './tag-picker-item.css';
 
 const MAX_VISIBLE_ITEMS = 8;
 
@@ -18,15 +17,26 @@ export const container = style({
   boxShadow: shadow.floating,
 });
 
-export const field = style({
-  display: 'flex',
-  alignItems: 'center',
-  width: '100%',
-  padding: spacing[8],
-  gap: spacing[4],
-  border: `1.5px solid ${color.border.focus}`,
-  borderRadius: radius.md,
-  backgroundColor: color.bg.canvas,
+export const field = recipe({
+  base: {
+    display: 'flex',
+    alignItems: 'center',
+    width: '100%',
+    padding: spacing[8],
+    gap: spacing[4],
+    outline: `0.15rem solid ${color.border.focus}`,
+    outlineOffset: '-0.15rem',
+    borderRadius: radius.md,
+    minHeight: '4rem',
+  },
+  variants: {
+    hasError: {
+      true: {
+        outlineColor: color.border.danger,
+      },
+      false: {},
+    },
+  },
 });
 
 export const chips = style({
@@ -76,6 +86,6 @@ export const clearButton = style({
 
 export const list = style({
   width: '100%',
-  maxHeight: `calc(${ITEM_HEIGHT} * ${MAX_VISIBLE_ITEMS})`,
+  maxHeight: `calc(3.6rem * ${MAX_VISIBLE_ITEMS})`,
   overflowY: 'auto',
 });
