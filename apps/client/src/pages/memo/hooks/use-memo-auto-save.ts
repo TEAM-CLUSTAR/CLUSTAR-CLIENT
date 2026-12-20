@@ -178,6 +178,16 @@ export const useMemoAutoSave = ({
     return targetMemoId;
   };
 
+  const refreshSavedMemo = (targetMemoId: number) => {
+    queryClient.invalidateQueries({
+      queryKey: MEMOS_KEY.ALL,
+      refetchType: 'none',
+    });
+    queryClient.invalidateQueries({
+      queryKey: MEMO_KEY.GET(targetMemoId),
+    });
+  };
+
   const saveMemo = useMutation({
     scope: AUTO_SAVE_SCOPE,
     mutationFn: async (): Promise<SaveResult | null> => {
@@ -223,13 +233,7 @@ export const useMemoAutoSave = ({
         });
       }
 
-      queryClient.invalidateQueries({
-        queryKey: MEMOS_KEY.ALL,
-        refetchType: 'none',
-      });
-      queryClient.invalidateQueries({
-        queryKey: MEMO_KEY.GET(result.savedMemoId),
-      });
+      refreshSavedMemo(result.savedMemoId);
     },
   });
 
@@ -300,6 +304,31 @@ export const useMemoAutoSave = ({
     saveMemo.mutate();
   };
 
+  const applySavedContent = (content: string) => {
+    updateDraft({ ...getLatestMemo(), content });
+
+    if (savedMemoId !== null) {
+      refreshSavedMemo(savedMemoId);
+    }
+  };
+
+  const flushSave = async () => {
+    const hasUnsavedChanges =
+      saveTimerRef.current !== null || saveMemo.isPending || saveMemo.isError;
+
+    if (!hasUnsavedChanges) {
+      return;
+    }
+
+    if (saveTimerRef.current !== null) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+      pendingSaveRef.current = null;
+    }
+
+    await saveMemo.mutateAsync();
+  };
+
   useEffect(() => {
     return () => {
       if (saveTimerRef.current !== null) {
@@ -320,6 +349,8 @@ export const useMemoAutoSave = ({
     removeImage,
     removeFile,
     retrySave,
+    flushSave,
+    applySavedContent,
     saveError: saveMemo.error,
   };
 };

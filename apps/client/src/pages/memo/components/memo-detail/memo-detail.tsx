@@ -1,4 +1,11 @@
 import { ChangeEvent, useRef, useState } from 'react';
+import {
+  AiReviewPanel,
+  ReviewEditorLayer,
+  useAiReview,
+} from '@features/ai-review-panel';
+import { createPortal } from 'react-dom';
+import { useOutletContext } from 'react-router';
 
 import { Icon } from '@cds/icon';
 import { Popover, toast } from '@cds/ui';
@@ -12,6 +19,7 @@ import { useMemoTagEditor } from '@pages/memo/hooks/use-memo-tag-editor';
 import { MemoType } from '@pages/memo/types/memo-type';
 
 import Callout from '@shared/components/callout/callout';
+import ConfirmModal from '@shared/components/confirm-modal/confirm-modal';
 import { downloadFile } from '@shared/utils/download-file';
 import { formatDateTime } from '@shared/utils/format-date';
 
@@ -29,6 +37,7 @@ interface MemoDetailProps {
 }
 
 const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
+  const sidePanelSlot = useOutletContext<HTMLElement | null>();
   const {
     memo,
     savedMemoId,
@@ -39,10 +48,34 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
     removeImage,
     removeFile,
     retrySave,
+    flushSave,
+    applySavedContent,
   } = useMemoAutoSave({
     memoId: initialMemo.memoId,
     savedMemo: initialMemo,
   });
+  const {
+    reviewId,
+    reviewStatus,
+    requestReview,
+    endReview,
+    dismissEnded,
+    gaps,
+    submitAnswer,
+    reflect,
+    closePreview,
+    changeRefinedText,
+    insert,
+  } = useAiReview({
+    memoId: savedMemoId,
+    flushSave,
+    onInserted: applySavedContent,
+  });
+  const [selectedGapId, setSelectedGapId] = useState<number>();
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [hoveredGapId, setHoveredGapId] = useState<number>();
+  const [isStartModalOpen, setIsStartModalOpen] = useState(false);
+  const [isEndModalOpen, setIsEndModalOpen] = useState(false);
   const tagEditor = useMemoTagEditor({ tagList: memo.tagList, editMemo });
   const [isTagPickerOpen, setIsTagPickerOpen] = useState(false);
   const tagListRef = useRef<HTMLDivElement>(null);
@@ -64,6 +97,39 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
       onUploaded: appendAttachments,
     });
   const attachmentInputRef = useRef<HTMLInputElement>(null);
+
+  const isEditLocked =
+    reviewStatus === 'reviewing' || reviewStatus === 'completed';
+
+  const hasRemainingGap = gaps.some(({ status }) => status !== 'applied');
+
+  const detailGapId = isDetailOpen ? selectedGapId : undefined;
+
+  const handleSelectGap = (findingId?: number) => {
+    if (detailGapId !== undefined && detailGapId !== findingId) {
+      closePreview(detailGapId);
+    }
+    setSelectedGapId(findingId);
+    setIsDetailOpen(findingId !== undefined);
+  };
+
+  const handleCloseDetail = () => {
+    if (detailGapId !== undefined) closePreview(detailGapId);
+    setIsDetailOpen(false);
+  };
+
+  const handleChangeContent = (content: string) => {
+    if (reviewStatus === 'ended') dismissEnded();
+    editMemo({ content });
+  };
+
+  const handleEndReview = () => {
+    if (gaps.length > 0) {
+      setIsEndModalOpen(true);
+      return;
+    }
+    endReview();
+  };
 
   const handleAddAttachment = () => {
     attachmentInputRef.current?.click();
@@ -118,6 +184,7 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
             onRemoveTag={tagEditor.deselectTag}
             tagListRef={tagListRef}
             tagFieldRef={tagFieldRef}
+            isReadOnly={isEditLocked}
           />
           <Popover
             open={isTagPickerOpen}
@@ -146,14 +213,27 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
         </article>
         <hr className={styles.divider} />
         <article className={styles.metaEditorContainer}>
-          <EditorSection
-            value={memo.content}
-            onChange={(content) => editMemo({ content })}
-          />
+          <ReviewEditorLayer
+            content={memo.content}
+            gaps={gaps}
+            detailGapId={detailGapId}
+            hoveredGapId={hoveredGapId}
+            onHoverGap={setHoveredGapId}
+            onOpenGap={handleSelectGap}
+            onChangeRefinedText={changeRefinedText}
+            onCancelReflect={closePreview}
+          >
+            <EditorSection
+              value={memo.content}
+              onChange={handleChangeContent}
+              isReadOnly={isEditLocked}
+            />
+          </ReviewEditorLayer>
           <AttachmentSection
             files={memo.files}
             images={memo.images}
             pendingAttachments={pendingAttachments}
+            isReadOnly={isEditLocked}
             onDownload={handleDownload}
             onRemoveFile={removeFile}
             onRemoveImage={removeImage}
@@ -167,8 +247,14 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
           fileCount={memo.files.length}
           imageCount={memo.images.length}
           charCount={memo.content.length}
-          isReviewing={false}
+          isReviewing={reviewStatus === 'completed'}
+          isAnalyzing={reviewStatus === 'reviewing'}
+          isUploading={pendingAttachments.some(
+            ({ status }) => status === 'uploading',
+          )}
           onAddAttachment={handleAddAttachment}
+          onRequestReview={() => setIsStartModalOpen(true)}
+          onEndReview={handleEndReview}
         />
         <input
           ref={attachmentInputRef}
@@ -179,6 +265,44 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
           onChange={handleAttachmentChange}
         />
       </div>
+      <ConfirmModal
+        open={isStartModalOpen}
+        onOpenChange={setIsStartModalOpen}
+        title="AI 검토를 시작할까요?"
+        description={
+          '검토하는 동안에는 메모 내용을 수정할 수 없고\n첨부를 추가하거나 삭제할 수 없어요.'
+        }
+        hasSecondary
+        confirmLabel="검토 시작"
+        onConfirm={requestReview}
+      />
+      <ConfirmModal
+        open={isEndModalOpen}
+        onOpenChange={setIsEndModalOpen}
+        title="검토를 종료할까요?"
+        description={`${hasRemainingGap ? '아직 채우지 않은 빈틈이 있어요.\n' : ''}종료하면 이번 검토의 대화는 다시 볼 수 없어요.\n반영한 문장은 본문에 남아요.`}
+        hasSecondary
+        confirmLabel="검토 종료"
+        onConfirm={endReview}
+      />
+      {sidePanelSlot &&
+        createPortal(
+          <AiReviewPanel
+            key={reviewId}
+            reviewStatus={reviewStatus}
+            gaps={gaps}
+            selectedGapId={selectedGapId}
+            isDetailOpen={isDetailOpen}
+            hoveredGapId={hoveredGapId}
+            onSelectGap={handleSelectGap}
+            onCloseDetail={handleCloseDetail}
+            onSubmitAnswer={submitAnswer}
+            onReflect={reflect}
+            onCancelReflect={closePreview}
+            onInsert={insert}
+          />,
+          sidePanelSlot,
+        )}
     </div>
   );
 };

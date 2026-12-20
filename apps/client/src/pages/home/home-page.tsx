@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useAiPanel } from '@features/ai-panel';
 import FilterModal from '@features/filter-modal/filter-modal';
 import ListPageLayout from '@layouts/list-page-layout/list-page-layout';
 import { PATH } from '@router/path';
@@ -24,7 +23,6 @@ const HomePage = () => {
   const selectedTagIds = searchParams.getAll('tag').map(Number);
   const activeTagIds = selectedTagIds.length ? selectedTagIds : undefined;
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const { isOpen: isAiPanelOpen, selectedMemos } = useAiPanel();
   const isCreatingMemo =
     navigation.state !== 'idle' &&
     navigation.location?.pathname === PATH.MEMO_NEW;
@@ -100,12 +98,7 @@ const HomePage = () => {
     >
       {!isEmpty && (
         <>
-          <MemoCardList
-            cards={memosList ?? []}
-            selectedMemoIds={selectedMemos.map((memo) => memo.memoId)}
-            isDraggable={isAiPanelOpen}
-            onClickCard={handleClickCard}
-          />
+          <MemoCardList cards={memosList ?? []} onClickCard={handleClickCard} />
           <div ref={loadMoreRef} />
         </>
       )}

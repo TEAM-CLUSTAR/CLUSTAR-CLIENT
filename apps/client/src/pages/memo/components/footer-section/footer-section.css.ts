@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css';
+import { keyframes, style } from '@vanilla-extract/css';
 
 import { color, radius, spacing, typography } from '@cds/token/v2';
 
@@ -51,4 +51,27 @@ export const divider = style({
   margin: 0,
   border: 'none',
   backgroundColor: color.border.subtle,
+});
+
+const rotate = keyframes({
+  to: { transform: 'rotate(360deg)' },
+});
+
+export const analyzing = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '5.4rem',
+  height: '3.2rem',
+  borderRadius: radius.md,
+  backgroundColor: color.bg.brand,
+});
+
+export const spinner = style({
+  width: '1.6rem',
+  height: '1.6rem',
+  border: `0.176rem solid ${color.text.on_brand}`,
+  borderTopColor: 'transparent',
+  borderRadius: radius.full,
+  animation: `${rotate} 1s linear infinite`,
 });

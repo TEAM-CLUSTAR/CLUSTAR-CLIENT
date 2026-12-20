@@ -1,18 +1,22 @@
-import { ReactNode } from 'react';
+import { useState } from 'react';
+import { Outlet } from 'react-router';
 
 import MemoTabBar from '@shared/components/memo-tab-bar/memo-tab-bar';
 
 import * as styles from './memo-workspace-layout.css';
 
-interface MemoWorkspaceLayoutProps {
-  children: ReactNode;
-}
+const MemoWorkspaceLayout = () => {
+  const [sidePanelSlot, setSidePanelSlot] = useState<HTMLElement | null>(null);
 
-const MemoWorkspaceLayout = ({ children }: MemoWorkspaceLayoutProps) => {
   return (
     <div className={styles.workspace}>
-      <MemoTabBar />
-      <div className={styles.content}>{children}</div>
+      <div className={styles.main}>
+        <MemoTabBar />
+        <div className={styles.content}>
+          <Outlet context={sidePanelSlot} />
+        </div>
+      </div>
+      <div ref={setSidePanelSlot} className={styles.sidePanelSlot} />
     </div>
   );
 };

@@ -16,7 +16,7 @@ const MemoDetailPage = () => {
 
   return (
     <div className={styles.pageContainer}>
-      <MemoDetail initialMemo={initialMemo} />
+      <MemoDetail key={memoId} initialMemo={initialMemo} />
     </div>
   );
 };

@@ -48,6 +48,7 @@ interface GapListProps {
   reviewStatus: ReviewStatus;
   gaps: Gap[];
   selectedTab: ReviewTab;
+  hoveredGapId?: number;
   onTabChange: (tab: ReviewTab) => void;
   onOpenGap: (gap: Gap) => void;
 }
@@ -56,6 +57,7 @@ const GapList = ({
   reviewStatus,
   gaps,
   selectedTab,
+  hoveredGapId,
   onTabChange,
   onOpenGap,
 }: GapListProps) => {
@@ -96,6 +98,9 @@ const GapList = ({
               <GapCard
                 key={gap.findingId}
                 gap={gap}
+                isDimmed={
+                  hoveredGapId !== undefined && hoveredGapId !== gap.findingId
+                }
                 onClick={() => onOpenGap(gap)}
               />
             ))

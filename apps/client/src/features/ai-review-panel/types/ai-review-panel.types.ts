@@ -31,7 +31,19 @@ export interface Gap {
   title: string;
   reason: string;
   evidence: string;
-  question?: string;
+  question: string;
   messages: ReviewMessage[];
   status: GapStatus;
+  anchorText: string;
+  sectionLabel?: string;
+  appliedText?: string;
+  refinedText?: string;
+  rawText?: string;
+}
+
+export interface GapProgress {
+  status: GapStatus;
+  answer?: string;
+  refinedText?: string;
+  rawText?: string;
 }

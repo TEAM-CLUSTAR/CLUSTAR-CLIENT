@@ -7,7 +7,8 @@ interface TooltipProps {
   position?: 'top' | 'bottom' | 'left' | 'right';
   align?: 'center' | 'start' | 'end';
   disabled?: boolean;
-  children: ReactNode;
+  isOpen?: boolean;
+  children?: ReactNode;
 }
 
 const Tooltip = ({
@@ -15,13 +16,14 @@ const Tooltip = ({
   position = 'top',
   align = 'center',
   disabled = false,
+  isOpen = false,
   children,
 }: TooltipProps) => {
   return (
     <div className={styles.container}>
       {children}
       {!disabled && (
-        <div className={styles.bubble({ position, align })} aria-hidden>
+        <div className={styles.bubble({ position, align, isOpen })} aria-hidden>
           {text}
         </div>
       )}

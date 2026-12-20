@@ -17,6 +17,7 @@ interface MetaSectionProps {
   onRemoveTag: (tagId: number) => void;
   tagListRef?: Ref<HTMLDivElement>;
   tagFieldRef?: Ref<HTMLDivElement>;
+  isReadOnly: boolean;
 }
 
 const MetaSection = ({
@@ -29,13 +30,17 @@ const MetaSection = ({
   onRemoveTag,
   tagListRef,
   tagFieldRef,
+  isReadOnly,
 }: MetaSectionProps) => {
+  const handleTagClick = isReadOnly ? undefined : onTagClick;
+
   return (
     <header className={styles.container}>
       <input
         className={styles.title}
         value={title}
         maxLength={36}
+        readOnly={isReadOnly}
         placeholder="제목을 입력해주세요."
         aria-label="메모 제목"
         onChange={(event) => onChangeTitle(event.target.value)}
@@ -53,12 +58,16 @@ const MetaSection = ({
             type="button"
             className={styles.labelContainer}
             aria-expanded={isTagEditorOpen}
-            onClick={onTagClick}
+            onClick={handleTagClick}
           >
             <Icon name="tag" size={16} color="secondary" />
             <span>태그</span>
           </button>
-          <div ref={tagListRef} className={styles.tagList} onClick={onTagClick}>
+          <div
+            ref={tagListRef}
+            className={styles.tagList}
+            onClick={handleTagClick}
+          >
             {selectedTags.length ? (
               <>
                 {selectedTags.map((tag) => (
@@ -67,7 +76,9 @@ const MetaSection = ({
                     text={tag.label}
                     color={tag.color}
                     size="md"
-                    onRemove={() => onRemoveTag(tag.tagId)}
+                    onRemove={
+                      isReadOnly ? undefined : () => onRemoveTag(tag.tagId)
+                    }
                   />
                 ))}
               </>

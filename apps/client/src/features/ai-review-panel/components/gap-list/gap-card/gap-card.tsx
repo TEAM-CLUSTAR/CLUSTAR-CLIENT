@@ -7,17 +7,15 @@ import * as styles from './gap-card.css';
 
 interface GapCardProps {
   gap: Gap;
+  isDimmed: boolean;
   onClick: () => void;
 }
 
-const GapCard = ({ gap, onClick }: GapCardProps) => {
+const GapCard = ({ gap, isDimmed, onClick }: GapCardProps) => {
   const { category, categoryColor, title, reason, status } = gap;
 
   return (
-    <div
-      className={styles.container({ isDone: status === 'applied' })}
-      onClick={onClick}
-    >
+    <div className={styles.container({ isDimmed })} onClick={onClick}>
       <div className={styles.top}>
         <Tag text={category} color={categoryColor} size="sm" />
         <div className={styles.status}>

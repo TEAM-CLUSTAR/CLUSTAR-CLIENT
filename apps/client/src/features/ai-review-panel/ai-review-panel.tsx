@@ -20,19 +20,29 @@ import * as styles from './ai-review-panel.css';
 interface AiReviewPanelProps {
   reviewStatus: ReviewStatus;
   gaps: Gap[];
-  onStopReview: () => void;
-  onSubmitAnswer: (findingId: number, content: string) => void;
-  onStopAnswer: (findingId: number) => void;
-  onRetryQuestion: (findingId: number) => void;
+  selectedGapId?: number;
+  isDetailOpen: boolean;
+  hoveredGapId?: number;
+  onSelectGap: (findingId?: number) => void;
+  onCloseDetail: () => void;
+  onStopReview?: () => void;
+  onSubmitAnswer: (findingId: number, content: string) => Promise<void>;
+  onStopAnswer?: (findingId: number) => void;
+  onRetryQuestion?: (findingId: number) => void;
   onReflect: (findingId: number) => void;
   onCancelReflect: (findingId: number) => void;
   onInsert: (findingId: number) => void;
-  onUndoReflect: (findingId: number) => void;
+  onUndoReflect?: (findingId: number) => void;
 }
 
 const AiReviewPanel = ({
   reviewStatus,
   gaps,
+  selectedGapId,
+  isDetailOpen,
+  hoveredGapId,
+  onSelectGap,
+  onCloseDetail,
   onStopReview,
   onSubmitAnswer,
   onStopAnswer,
@@ -43,8 +53,6 @@ const AiReviewPanel = ({
   onUndoReflect,
 }: AiReviewPanelProps) => {
   const [selectedTab, setSelectedTab] = useState<ReviewTab>('remaining');
-  const [selectedGapId, setSelectedGapId] = useState<number>();
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [drafts, setDrafts] = useState<Record<number, string>>({});
 
   const isReviewing = reviewStatus === 'reviewing';
@@ -57,32 +65,35 @@ const AiReviewPanel = ({
   const selectedGap = isReviewing ? undefined : gaps[selectedIndex];
   const detailGap = isDetailOpen ? selectedGap : undefined;
   const reflectGap =
-    selectedGap?.status === 'applied' ? selectedGap : detailGap;
+    selectedGap?.status === 'applied' && remainingGaps.length > 0
+      ? selectedGap
+      : detailGap;
   const draft = (detailGap && drafts[detailGap.findingId]) ?? '';
-
-  const handleOpenGap = (gap: Gap) => {
-    setSelectedGapId(gap.findingId);
-    setIsDetailOpen(true);
-  };
+  const canAnswer =
+    detailGap !== undefined &&
+    ['open', 'reading', 'answering', 'refineFailed'].includes(detailGap.status);
 
   const handleOpenNextGap = () => {
     const nextGap =
-      remainingGaps.find((gap) => gaps.indexOf(gap) > selectedIndex) ??
-      remainingGaps[0];
+      gaps
+        .slice(selectedIndex + 1)
+        .find(({ status }) => status !== 'applied') ?? remainingGaps[0];
 
-    if (nextGap) {
-      handleOpenGap(nextGap);
-    } else {
-      setSelectedTab('remaining');
-      setSelectedGapId(undefined);
-    }
+    if (!nextGap) setSelectedTab('remaining');
+    onSelectGap(nextGap?.findingId);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!detailGap) return;
 
-    onSubmitAnswer(detailGap.findingId, draft.trim());
-    setDrafts((prev) => ({ ...prev, [detailGap.findingId]: '' }));
+    const { findingId } = detailGap;
+    setDrafts((prev) => ({ ...prev, [findingId]: '' }));
+
+    try {
+      await onSubmitAnswer(findingId, draft.trim());
+    } catch {
+      setDrafts((prev) => ({ ...prev, [findingId]: draft }));
+    }
   };
 
   return (
@@ -102,12 +113,12 @@ const AiReviewPanel = ({
             gap={detailGap}
             currentPage={selectedIndex + 1}
             totalPages={gaps.length}
-            onBackToList={() => setIsDetailOpen(false)}
-            onPageChange={(page) => handleOpenGap(gaps[page - 1])}
+            onBackToList={onCloseDetail}
+            onPageChange={(page) => onSelectGap(gaps[page - 1].findingId)}
           />
           <ReviewChat
             gap={detailGap}
-            onRetryQuestion={() => onRetryQuestion(detailGap.findingId)}
+            onRetryQuestion={() => onRetryQuestion?.(detailGap.findingId)}
           />
         </>
       ) : (
@@ -115,8 +126,9 @@ const AiReviewPanel = ({
           reviewStatus={reviewStatus}
           gaps={gaps}
           selectedTab={selectedTab}
+          hoveredGapId={hoveredGapId}
           onTabChange={setSelectedTab}
-          onOpenGap={handleOpenGap}
+          onOpenGap={(gap) => onSelectGap(gap.findingId)}
         />
       )}
 
@@ -152,10 +164,11 @@ const AiReviewPanel = ({
         {reflectGap && (
           <ReflectBar
             status={reflectGap.status}
+            isInsertDisabled={!reflectGap.refinedText?.trim()}
             onCancel={() => onCancelReflect(reflectGap.findingId)}
             onReflect={() => onReflect(reflectGap.findingId)}
             onInsert={() => onInsert(reflectGap.findingId)}
-            onUndoReflect={() => onUndoReflect(reflectGap.findingId)}
+            onUndoReflect={() => onUndoReflect?.(reflectGap.findingId)}
             onNextGap={handleOpenNextGap}
           />
         )}
@@ -167,13 +180,13 @@ const AiReviewPanel = ({
               : '떠오르는 대로 적어 주세요. 정리되지 않아도 괜찮아요.'
           }
           isGenerating={detailGap?.status === 'reading'}
-          disabled={!detailGap || detailGap.status === 'questionFailed'}
+          disabled={!canAnswer}
           onChange={(value) =>
             detailGap &&
             setDrafts((prev) => ({ ...prev, [detailGap.findingId]: value }))
           }
           onSubmit={handleSubmit}
-          onStop={() => detailGap && onStopAnswer(detailGap.findingId)}
+          onStop={() => detailGap && onStopAnswer?.(detailGap.findingId)}
         />
       </div>
     </aside>
