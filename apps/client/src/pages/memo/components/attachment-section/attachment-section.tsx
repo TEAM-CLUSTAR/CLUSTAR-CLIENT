@@ -9,6 +9,7 @@ interface AttachmentSectionProps {
   files: MemoType['files'];
   images: MemoType['images'];
   pendingAttachments: PendingAttachment[];
+  isReadOnly: boolean;
   onDownload: (url: string, fileName: string) => void;
   onRemoveFile: (clientId: string) => void;
   onRemoveImage: (clientId: string) => void;
@@ -20,6 +21,7 @@ const AttachmentSection = ({
   files,
   images,
   pendingAttachments,
+  isReadOnly,
   onDownload,
   onRemoveFile,
   onRemoveImage,
@@ -40,8 +42,8 @@ const AttachmentSection = ({
       fileName={attachment.fileName}
       fileSize={attachment.fileSize}
       progress={attachment.progress}
-      onRetry={() => onRetryUpload(attachment.id)}
-      onRemove={() => onCancelUpload(attachment.id)}
+      onRetry={isReadOnly ? undefined : () => onRetryUpload(attachment.id)}
+      onRemove={isReadOnly ? undefined : () => onCancelUpload(attachment.id)}
     />
   );
 
@@ -63,7 +65,9 @@ const AttachmentSection = ({
                 fileName={file.fileName}
                 fileSize={file.fileSize}
                 onDownload={() => onDownload(file.fileUrl, file.fileName)}
-                onRemove={() => onRemoveFile(file.clientId)}
+                onRemove={
+                  isReadOnly ? undefined : () => onRemoveFile(file.clientId)
+                }
               />
             ))}
             {pendingFiles.map((attachment) => (
@@ -86,7 +90,9 @@ const AttachmentSection = ({
                   fileSize={image.imageSize}
                   imageUrl={image.imageUrl}
                   onDownload={() => onDownload(image.imageUrl, image.imageName)}
-                  onRemove={() => onRemoveImage(image.clientId)}
+                  onRemove={
+                    isReadOnly ? undefined : () => onRemoveImage(image.clientId)
+                  }
                 />
               </div>
             ))}

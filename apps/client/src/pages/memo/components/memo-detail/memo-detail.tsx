@@ -233,6 +233,7 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
             files={memo.files}
             images={memo.images}
             pendingAttachments={pendingAttachments}
+            isReadOnly={isEditLocked}
             onDownload={handleDownload}
             onRemoveFile={removeFile}
             onRemoveImage={removeImage}
@@ -248,6 +249,9 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
           charCount={memo.content.length}
           isReviewing={reviewStatus === 'completed'}
           isAnalyzing={reviewStatus === 'reviewing'}
+          isUploading={pendingAttachments.some(
+            ({ status }) => status === 'uploading',
+          )}
           onAddAttachment={handleAddAttachment}
           onRequestReview={() => setIsStartModalOpen(true)}
           onEndReview={handleEndReview}

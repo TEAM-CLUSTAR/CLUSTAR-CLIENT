@@ -46,7 +46,12 @@ const ReflectBar = ({
       />
       <p className={styles.message}>{message}</p>
       {isApplied && (
-        <IconButton icon="undo" label="되돌리기" onClick={onUndoReflect} />
+        <IconButton
+          icon="undo"
+          label="되돌리기"
+          tooltipPosition="top"
+          onClick={onUndoReflect}
+        />
       )}
       <div className={styles.actions}>
         {(status === 'reviewing' || status === 'refining') && (

@@ -73,12 +73,16 @@ const renderMeta = (
       return (
         <span className={styles.failedMeta}>
           <span className={styles.failedText}>업로드하지 못했어요</span>
-          <span aria-hidden className={styles.meta}>
-            ·
-          </span>
-          <button type="button" className={styles.retry} onClick={onRetry}>
-            다시 시도
-          </button>
+          {onRetry && (
+            <>
+              <span aria-hidden className={styles.meta}>
+                ·
+              </span>
+              <button type="button" className={styles.retry} onClick={onRetry}>
+                다시 시도
+              </button>
+            </>
+          )}
         </span>
       );
   }

@@ -1,12 +1,13 @@
 import { MouseEvent, ReactNode, useRef, useState } from 'react';
 
-import { IconButton, Tooltip } from '@cds/ui';
+import { Tooltip } from '@cds/ui';
 
 import ConfirmModal from '@shared/components/confirm-modal/confirm-modal';
 
 import { useGapHighlight } from '../../hooks/use-gap-highlight';
 import { useOverlayPosition } from '../../hooks/use-overlay-position';
 import type { Gap } from '../../types/ai-review-panel.types';
+import InsertedTextMenu from './inserted-text-menu/inserted-text-menu';
 import RefinePreview from './refine-preview/refine-preview';
 
 import * as styles from './review-editor-layer.css';
@@ -51,7 +52,7 @@ const ReviewEditorLayer = ({
   const previewGap =
     detailGap?.refinedText === undefined ? undefined : detailGap;
 
-  const { previewRef, deleteButtonsRef } = useOverlayPosition({
+  const { previewRef, insertedMenusRef } = useOverlayPosition({
     containerRef,
     rangesRef,
     insertedBlocksRef,
@@ -125,17 +126,13 @@ const ReviewEditorLayer = ({
         .map(({ findingId }) => (
           <div
             key={findingId}
-            ref={(button) => {
-              if (button) deleteButtonsRef.current.set(findingId, button);
-              else deleteButtonsRef.current.delete(findingId);
+            ref={(menu) => {
+              if (menu) insertedMenusRef.current.set(findingId, menu);
+              else insertedMenusRef.current.delete(findingId);
             }}
-            className={styles.deleteButton}
+            className={styles.insertedMenu}
           >
-            <IconButton
-              icon="ic_delete"
-              label="삭제"
-              onClick={() => setDeletingGapId(findingId)}
-            />
+            <InsertedTextMenu onDelete={() => setDeletingGapId(findingId)} />
           </div>
         ))}
       <ConfirmModal

@@ -17,6 +17,7 @@ export interface IconButtonProps extends Omit<
   size?: 'sm' | 'md' | 'lg';
   variant?: 'ghost' | 'subtle';
   isSelected?: boolean;
+  tooltipPosition?: 'top' | 'bottom';
 }
 
 const IconButton = ({
@@ -25,10 +26,11 @@ const IconButton = ({
   size = 'sm',
   variant = 'ghost',
   isSelected,
+  tooltipPosition = 'bottom',
   ...props
 }: IconButtonProps) => {
   return (
-    <Tooltip text={label} position="bottom">
+    <Tooltip text={label} position={tooltipPosition}>
       <button
         type="button"
         className={styles.button({ size, variant })}

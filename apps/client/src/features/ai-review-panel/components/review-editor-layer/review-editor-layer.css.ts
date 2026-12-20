@@ -18,7 +18,7 @@ export const preview = style({
   scrollMargin: '4.1rem 0 8rem',
 });
 
-export const deleteButton = style({
+export const insertedMenu = style({
   position: 'absolute',
   right: '1.3rem',
   marginTop: '0.9rem',

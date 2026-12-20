@@ -20,7 +20,7 @@ export const useOverlayPosition = ({
   previewGapId,
 }: UseOverlayPositionParams) => {
   const previewRef = useRef<HTMLDivElement>(null);
-  const deleteButtonsRef = useRef(new Map<number, HTMLElement>());
+  const insertedMenusRef = useRef(new Map<number, HTMLElement>());
 
   useLayoutEffect(() => {
     const container = containerRef.current;
@@ -62,11 +62,11 @@ export const useOverlayPosition = ({
 
     const place = () => {
       const { top } = container.getBoundingClientRect();
-      deleteButtonsRef.current.forEach((button, findingId) => {
+      insertedMenusRef.current.forEach((menu, findingId) => {
         const block = insertedBlocksRef.current.get(findingId);
-        button.style.display = block ? '' : 'none';
+        menu.style.display = block ? '' : 'none';
         if (block) {
-          button.style.top = `${block.getBoundingClientRect().top - top}px`;
+          menu.style.top = `${block.getBoundingClientRect().top - top}px`;
         }
       });
     };
@@ -78,5 +78,5 @@ export const useOverlayPosition = ({
     return () => observer.disconnect();
   }, [containerRef, insertedBlocksRef, content, gaps, previewGapId]);
 
-  return { previewRef, deleteButtonsRef };
+  return { previewRef, insertedMenusRef };
 };
