@@ -81,13 +81,12 @@ const GapDetailHeader = ({
 
       {isExpanded && (
         <div className={styles.tooltipContainer}>
-          <div className={styles.tooltipTrigger}>
-            <Icon name="ic_info" size={16} color="secondary" />
-            <span>왜 빈틈으로 봤나요?</span>
-          </div>
-          <div className={styles.tooltip}>
-            <Tooltip title={evidence} />
-          </div>
+          <Tooltip text={evidence} position="bottom" align="start">
+            <div className={styles.tooltipTrigger}>
+              <Icon name="ic_info" size={16} color="secondary" />
+              <span>왜 빈틈으로 봤나요?</span>
+            </div>
+          </Tooltip>
         </div>
       )}
     </header>

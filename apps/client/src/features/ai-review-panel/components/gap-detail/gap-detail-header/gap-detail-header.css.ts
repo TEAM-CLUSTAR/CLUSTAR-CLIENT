@@ -1,7 +1,7 @@
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 
-import { color, radius, spacing, typography, zIndex } from '@cds/token/v2';
+import { color, radius, spacing, typography } from '@cds/token/v2';
 
 export const container = style({
   display: 'flex',
@@ -111,7 +111,6 @@ export const description = style({
 });
 
 export const tooltipContainer = style({
-  position: 'relative',
   display: 'flex',
 });
 
@@ -122,19 +121,4 @@ export const tooltipTrigger = style({
   paddingLeft: spacing[4],
   color: color.text.tertiary,
   cursor: 'default',
-});
-
-export const tooltip = style({
-  position: 'absolute',
-  top: `calc(100% + ${spacing[4]})`,
-  left: 0,
-  zIndex: zIndex.tooltip,
-  display: 'none',
-  pointerEvents: 'none',
-
-  selectors: {
-    [`${tooltipTrigger}:hover + &`]: {
-      display: 'block',
-    },
-  },
 });
