@@ -1,14 +1,12 @@
 import { Icon } from '@cds/icon';
 import { IconButton, Tag, Tooltip } from '@cds/ui';
 
+import type { Gap } from '../../types/ai-review-panel.types';
+
 import * as styles from './gap-detail-header.css';
 
 interface GapDetailHeaderProps {
-  category: string;
-  categoryColor: string;
-  title: string;
-  description: string;
-  tooltipText: string;
+  gap: Gap;
   isExpanded: boolean;
   currentPage: number;
   totalPages: number;
@@ -18,11 +16,7 @@ interface GapDetailHeaderProps {
 }
 
 const GapDetailHeader = ({
-  category,
-  categoryColor,
-  title,
-  description,
-  tooltipText,
+  gap,
   isExpanded,
   currentPage,
   totalPages,
@@ -30,6 +24,8 @@ const GapDetailHeader = ({
   onPageChange,
   onToggleExpand,
 }: GapDetailHeaderProps) => {
+  const { category, categoryColor, title, reason, evidence } = gap;
+
   return (
     <header className={styles.container}>
       <div className={styles.nav}>
@@ -81,7 +77,7 @@ const GapDetailHeader = ({
             />
           </button>
         </div>
-        {isExpanded && <p className={styles.description}>{description}</p>}
+        {isExpanded && <p className={styles.description}>{reason}</p>}
       </div>
 
       {isExpanded && (
@@ -91,7 +87,7 @@ const GapDetailHeader = ({
             <span>왜 빈틈으로 봤나요?</span>
           </div>
           <div className={styles.tooltip}>
-            <Tooltip title={tooltipText} />
+            <Tooltip title={evidence} />
           </div>
         </div>
       )}

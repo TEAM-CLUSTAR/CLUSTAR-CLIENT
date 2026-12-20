@@ -1,29 +1,76 @@
-import type { ReactNode } from 'react';
-
 import { Icon } from '@cds/icon';
-import { IconButton } from '@cds/ui';
+import { Button, IconButton } from '@cds/ui';
+
+import type { GapStatus } from '../../types/ai-review-panel.types';
 
 import * as styles from './reflect-bar.css';
 
+const MESSAGE: Partial<Record<GapStatus | 'reviewing', string>> = {
+  reviewing: '글을 검토하고 있어요…',
+  answering: '이 답으로 문서 문장을 다듬을 수 있어요',
+  refining: '문장을 다듬고 있어요…',
+  previewing: '다듬은 문장을 문서에서 확인해 주세요',
+  applied: '본문에 넣었어요',
+};
+
 interface ReflectBarProps {
-  message: string;
+  status: GapStatus | 'reviewing';
+  onCancel?: () => void;
+  onReflect?: () => void;
+  onInsert?: () => void;
   onUndoReflect?: () => void;
-  children: ReactNode;
+  onNextGap?: () => void;
 }
 
-const ReflectBar = ({ message, onUndoReflect, children }: ReflectBarProps) => {
+const ReflectBar = ({
+  status,
+  onCancel,
+  onReflect,
+  onInsert,
+  onUndoReflect,
+  onNextGap,
+}: ReflectBarProps) => {
+  const message = MESSAGE[status];
+  if (!message) return null;
+
+  const isApplied = status === 'applied';
+
   return (
     <div className={styles.container}>
       <Icon
-        name={onUndoReflect ? 'ic_success' : 'ic_ai_symbol'}
+        name={isApplied ? 'ic_success' : 'ic_ai_symbol'}
         size={16}
-        color={onUndoReflect ? 'brand' : 'primary'}
+        color={isApplied ? 'brand' : 'primary'}
       />
       <p className={styles.message}>{message}</p>
-      {onUndoReflect && (
+      {isApplied && (
         <IconButton icon="ic_undo" label="되돌리기" onClick={onUndoReflect} />
       )}
-      <div className={styles.actions}>{children}</div>
+      <div className={styles.actions}>
+        {(status === 'reviewing' || status === 'refining') && (
+          <Button variant="ghost" onClick={onCancel}>
+            중지
+          </Button>
+        )}
+        {status === 'answering' && (
+          <Button onClick={onReflect}>반영하기</Button>
+        )}
+        {status === 'previewing' && (
+          <>
+            <Button variant="ghost" onClick={onCancel}>
+              취소
+            </Button>
+            <Button variant="neutral" onClick={onInsert}>
+              넣기
+            </Button>
+          </>
+        )}
+        {isApplied && (
+          <Button variant="neutral" onClick={onNextGap}>
+            다음 빈틈
+          </Button>
+        )}
+      </div>
     </div>
   );
 };
