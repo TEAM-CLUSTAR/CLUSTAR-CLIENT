@@ -83,6 +83,9 @@ const TagPicker = ({
               value={inputValue}
               onChange={(event) => onChangeInput(event.target.value)}
               onKeyDown={handleInputKeyDown}
+              placeholder={
+                selectedTags.length === 0 ? '태그를 입력해주세요' : ''
+              }
             />
           </div>
         </div>
