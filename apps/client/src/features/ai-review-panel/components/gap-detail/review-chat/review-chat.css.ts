@@ -29,3 +29,7 @@ export const error = style({
   alignItems: 'flex-start',
   gap: spacing[12],
 });
+
+export const errorCallout = style({
+  width: '100%',
+});

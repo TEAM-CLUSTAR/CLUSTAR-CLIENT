@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
 import { Icon } from '@cds/icon';
-import { InlineBanner } from '@cds/ui';
+
+import Callout from '@shared/components/callout/callout';
 
 import GapDetailHeader from './components/gap-detail/gap-detail-header/gap-detail-header';
 import ReviewChat from './components/gap-detail/review-chat/review-chat';
@@ -121,32 +122,31 @@ const AiReviewPanel = ({
 
       <div className={styles.footer}>
         {reviewStatus === 'ended' && (
-          <InlineBanner
-            type="success"
-            message="검토를 마쳤어요. 반영한 문장이 본문에 들어갔으니 확인해 보세요."
+          <Callout
+            variant="info"
+            icon={<Icon name="ic_success" size={20} color="brand" />}
+            description="검토를 마쳤어요. 반영한 문장이 본문에 들어갔으니 확인해 보세요."
           />
         )}
         {isReviewing && (
           <ReflectBar status="reviewing" onCancel={onStopReview} />
         )}
         {detailGap?.status === 'refineFailed' && (
-          <InlineBanner
-            type="error"
-            message="문장을 다듬지 못했어요. 잠시 후 다시 시도해 주세요."
-            action={{
-              text: '다시 시도',
-              onClick: () => onReflect(detailGap.findingId),
-            }}
+          <Callout
+            variant="danger"
+            icon={<Icon name="error" size={20} color="danger" />}
+            description="문장을 다듬지 못했어요. 잠시 후 다시 시도해 주세요."
+            actionLabel="다시 시도"
+            onClick={() => onReflect(detailGap.findingId)}
           />
         )}
         {detailGap?.status === 'insertFailed' && (
-          <InlineBanner
-            type="error"
-            message="문서에 넣지 못했어요. 다시 시도해 주세요."
-            action={{
-              text: '다시 시도',
-              onClick: () => onInsert(detailGap.findingId),
-            }}
+          <Callout
+            variant="danger"
+            icon={<Icon name="error" size={20} color="danger" />}
+            description="문서에 넣지 못했어요. 다시 시도해 주세요."
+            actionLabel="다시 시도"
+            onClick={() => onInsert(detailGap.findingId)}
           />
         )}
         {reflectGap && (

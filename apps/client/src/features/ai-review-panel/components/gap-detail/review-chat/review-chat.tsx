@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 
 import { Icon } from '@cds/icon';
-import { Button, InlineBanner } from '@cds/ui';
+import { Button } from '@cds/ui';
+
+import Callout from '@shared/components/callout/callout';
 
 import type { Gap } from '../../../types/ai-review-panel.types';
 import ReviewUserMessage from './review-user-message/review-user-message';
@@ -36,10 +38,13 @@ const ReviewChat = ({ gap, onRetryQuestion }: ReviewChatProps) => {
       {status === 'reading' && <p className={styles.loading}>답을 읽는 중…</p>}
       {status === 'questionFailed' && (
         <div className={styles.error}>
-          <InlineBanner
-            type="error"
-            message="질문을 만들지 못했어요. 잠시 후 다시 시도해 주세요."
-          />
+          <div className={styles.errorCallout}>
+            <Callout
+              variant="danger"
+              icon={<Icon name="error" size={20} color="danger" />}
+              description="질문을 만들지 못했어요. 잠시 후 다시 시도해 주세요."
+            />
+          </div>
           <Button
             variant="secondary"
             icon={<Icon name="ic_refresh" size={16} />}
