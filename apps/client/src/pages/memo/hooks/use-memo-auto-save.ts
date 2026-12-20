@@ -4,31 +4,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { MEMOS_KEY } from '@pages/home/apis/query-key';
 import { MemoType } from '@pages/memo/types/memo-type';
 
-import {
-  toMemoDetail,
-  useGetMemo as memoDetailQuery,
-  usePatchMemo,
-  usePostMemo,
-} from '../apis/queries';
+import { MEMO_QUERY_OPTION } from '../apis/queries';
 import { MEMO_KEY } from '../apis/query-key';
 import { PatchMemoRequestBody, PostMemoRequestBody } from '../apis/type';
+import { EMPTY_MEMO, toMemoDetail } from '../utils/memo-detail';
 
 const AUTO_SAVE_DELAY_MS = 1000;
 
 const AUTO_SAVE_SCOPE = { id: 'memo-auto-save' };
-
-const EMPTY_MEMO: MemoType = {
-  memoId: null,
-  title: '',
-  content: '',
-  images: [],
-  files: [],
-  tagList: [],
-  createdAt: '',
-  updatedAt: '',
-  isAiGenerated: false,
-  sourceMemoTitleList: [],
-};
 
 interface UseMemoAutoSaveParams {
   /** 아직 서버에 만들어지지 않은 새 메모면 null */
@@ -105,8 +88,8 @@ export const useMemoAutoSave = ({
   savedMemo,
 }: UseMemoAutoSaveParams) => {
   const queryClient = useQueryClient();
-  const postMemo = useMutation(usePostMemo());
-  const patchMemo = useMutation(usePatchMemo());
+  const postMemo = useMutation(MEMO_QUERY_OPTION.POST());
+  const patchMemo = useMutation(MEMO_QUERY_OPTION.PATCH());
 
   const [draft, setDraft] = useState<MemoType | null>(null);
   const [savedMemoId, setSavedMemoId] = useState(memoId);
@@ -128,7 +111,7 @@ export const useMemoAutoSave = ({
 
     const savedDetail = toMemoDetail(
       await queryClient.fetchQuery({
-        ...memoDetailQuery(targetMemoId),
+        ...MEMO_QUERY_OPTION.GET(targetMemoId),
         staleTime: 0,
       }),
     );
