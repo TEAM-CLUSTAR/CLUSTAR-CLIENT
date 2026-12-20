@@ -121,7 +121,7 @@ const HomePage = () => {
             <Button
               size="md"
               variant="secondary"
-              icon={<Icon name="ic_refresh_20" size={20} color="primary" />}
+              icon={<Icon name="refresh" size={20} color="primary" />}
               onClick={() => handleApplyFilter([])}
             >
               필터 초기화
@@ -129,7 +129,7 @@ const HomePage = () => {
           </EmptyState>
         ) : (
           <EmptyState
-            icon="ic_allmemo_24"
+            icon="allmemo"
             title="아직 메모가 없어요"
             description={
               '정리되지 않아도 괜찮으니 먼저 적어 보세요.\n다 쓰고 나면 AI가 빈틈을 질문해 줘요.'
@@ -137,7 +137,7 @@ const HomePage = () => {
           >
             <Button
               size="md"
-              icon={<Icon name="ic_plus_20" size={20} color="inverse" />}
+              icon={<Icon name="plus" size={20} color="inverse" />}
               disabled={isCreatingMemo}
               onClick={() => navigate(PATH.MEMO_NEW)}
             >

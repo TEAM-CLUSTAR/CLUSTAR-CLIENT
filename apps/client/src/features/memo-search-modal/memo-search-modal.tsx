@@ -19,13 +19,13 @@ interface MemoSearchModalProps {
 
 const EMPTY_STATE = {
   recent: {
-    icon: 'ic_allmemo_24',
+    icon: 'allmemo',
     title: '아직 메모가 없어요',
     description:
       '정리되지 않아도 괜찮으니 먼저 적어 보세요.\n다 쓰고 나면 AI가 빈틈을 질문해 줘요.',
   },
   search: {
-    icon: 'ic_search_24',
+    icon: 'search',
     title: '검색 결과가 없어요',
     description: '다른 단어로 찾아보거나, 띄어쓰기를 바꿔 보세요.',
   },

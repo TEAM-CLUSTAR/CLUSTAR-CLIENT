@@ -11,7 +11,7 @@ const NotFound = () => {
   return (
     <EmptyState
       isFullHeight
-      icon="ic_warning"
+      icon="warning"
       title="앗, 페이지를 찾을 수 없어요!"
       description={
         '메인화면으로 돌아가거나,\n주소가 맞는지 다시 한 번 확인해 주세요!'
