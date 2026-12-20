@@ -16,10 +16,9 @@ import {
   useRestoreMemo,
 } from '@shared/apis/trash/queries';
 import { TRASH_KEY } from '@shared/apis/trash/query-key';
-import emptyMemoImage from '@shared/assets/images/empty-state/empty-memo.svg';
 import Callout from '@shared/components/callout/callout';
 import ConfirmModal from '@shared/components/confirm-modal/confirm-modal';
-import EmptyView from '@shared/components/empty-view/empty-view';
+import EmptyState from '@shared/components/empty-state/empty-state';
 import Header from '@shared/components/header/header';
 import MemoCard from '@shared/components/memo-card/memo-card';
 import MemoCardGrid from '@shared/components/memo-card-grid/memo-card-grid';
@@ -144,9 +143,9 @@ const TrashPage = () => {
       }
     >
       {totalCount === 0 ? (
-        <EmptyView
-          imgSrc={emptyMemoImage}
-          title="휴지통이 비어 있어요."
+        <EmptyState
+          icon="ic_trash_16"
+          title="휴지통이 비어 있어요"
           description="지운 메모는 여기에 30일 동안 보관돼요."
         />
       ) : (

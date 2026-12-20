@@ -1,21 +1,26 @@
 import { PATH } from '@router/path';
 import { useNavigate } from 'react-router';
 
-import notFoundImage from '@shared/assets/images/empty-state/not-found.svg';
-import EmptyView from '@shared/components/empty-view/empty-view';
+import { Button } from '@cds/ui';
+
+import EmptyState from '@shared/components/empty-state/empty-state';
 
 const NotFound = () => {
   const navigate = useNavigate();
 
   return (
-    <EmptyView
-      fullHeight
-      imgSrc={notFoundImage}
+    <EmptyState
+      isFullHeight
+      icon="ic_warning"
       title="앗, 페이지를 찾을 수 없어요!"
-      description="메인화면으로 돌아가거나, 주소가 맞는지 다시 한 번 확인해 주세요!"
-      buttonText="메인 화면으로"
-      onButtonClick={() => navigate(PATH.ROOT)}
-    />
+      description={
+        '메인화면으로 돌아가거나,\n주소가 맞는지 다시 한 번 확인해 주세요!'
+      }
+    >
+      <Button size="md" variant="secondary" onClick={() => navigate(PATH.ROOT)}>
+        메인 화면으로
+      </Button>
+    </EmptyState>
   );
 };
 

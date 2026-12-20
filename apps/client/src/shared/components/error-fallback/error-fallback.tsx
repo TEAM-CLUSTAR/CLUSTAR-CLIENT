@@ -1,11 +1,10 @@
-import errorCommonImage from '@shared/assets/images/empty-state/error-common.svg';
-import EmptyView from '@shared/components/empty-view/empty-view';
+import EmptyState from '@shared/components/empty-state/empty-state';
 
 const ErrorFallback = () => {
   return (
-    <EmptyView
-      fullHeight
-      imgSrc={errorCommonImage}
+    <EmptyState
+      isFullHeight
+      icon="ic_warning"
       title="앗, 문제가 발생했어요!"
       description="잠시 후에 다시 시도해주세요."
     />

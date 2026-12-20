@@ -73,9 +73,3 @@ export const list = style({
     },
   },
 });
-
-export const emptyStateContainer = style({
-  display: 'flex',
-  justifyContent: 'center',
-  marginTop: '8.1rem',
-});
