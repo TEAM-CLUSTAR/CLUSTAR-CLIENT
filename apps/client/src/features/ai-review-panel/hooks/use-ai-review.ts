@@ -19,8 +19,14 @@ export const useAiReview = ({
   flushSave,
   onInserted,
 }: UseAiReviewParams) => {
-  const { review, reviewStatus, requestReview, updateFinding } =
-    useActiveReview({ memoId, flushSave });
+  const {
+    review,
+    reviewStatus,
+    requestReview,
+    endReview,
+    dismissEnded,
+    updateFinding,
+  } = useActiveReview({ memoId, flushSave });
   const [progressById, setProgressById] = useState<
     Record<number, GapProgress | undefined>
   >({});
@@ -153,8 +159,11 @@ export const useAiReview = ({
     });
 
   return {
+    reviewId: review?.reviewId,
     reviewStatus,
     requestReview,
+    endReview,
+    dismissEnded,
     gaps: (review?.findings ?? []).map((finding) =>
       toGap(finding, progressById[finding.findingId]),
     ),

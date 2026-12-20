@@ -5,6 +5,8 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 
+import { toast } from '@cds/ui';
+
 import { AI_REVIEW_QUERY_OPTION } from '../apis/queries';
 import { AI_REVIEW_KEY } from '../apis/query-key';
 import type { FindingResponse } from '../apis/type';
@@ -72,22 +74,51 @@ export const useActiveReview = ({
     },
   });
 
+  const {
+    mutate: finishReview,
+    isPending: isEnding,
+    isSuccess: isEnded,
+    reset: dismissEnded,
+  } = useMutation({
+    ...AI_REVIEW_QUERY_OPTION.END(),
+    onSuccess: () =>
+      queryClient.setQueryData(
+        activeReviewOption.queryKey,
+        (prev) =>
+          prev?.data && { ...prev, data: { ...prev.data, review: undefined } },
+      ),
+    onError: () => {
+      toast.error('검토를 종료하지 못했어요. 다시 시도해 주세요.');
+      queryClient.invalidateQueries({ queryKey: activeReviewOption.queryKey });
+    },
+  });
+
   const getReviewStatus = (): ReviewStatus => {
     if (isReviewing) return 'reviewing';
     if (review) return 'completed';
+    if (isEnded) return 'ended';
     return isStartFailed ? 'failed' : 'idle';
   };
 
   const requestReview = () => {
     if (memoId === null || review || isReviewing) return;
 
+    dismissEnded();
     startReview({ memoId });
+  };
+
+  const endReview = () => {
+    if (!review || isEnding) return;
+
+    finishReview(review.reviewId);
   };
 
   return {
     review,
     reviewStatus: getReviewStatus(),
     requestReview,
+    endReview,
+    dismissEnded,
     updateFinding,
   };
 };

@@ -8,8 +8,10 @@ interface FooterSectionProps {
   imageCount: number;
   charCount: number;
   isReviewing: boolean;
+  isAnalyzing: boolean;
   onAddAttachment: () => void;
   onRequestReview: () => void;
+  onEndReview: () => void;
 }
 
 const FooterSection = ({
@@ -17,8 +19,10 @@ const FooterSection = ({
   imageCount,
   charCount,
   isReviewing,
+  isAnalyzing,
   onAddAttachment,
   onRequestReview,
+  onEndReview,
 }: FooterSectionProps) => {
   return (
     <footer className={styles.container}>
@@ -39,10 +43,13 @@ const FooterSection = ({
           <span className={styles.charCount}>{charCount}자</span>
           <hr className={styles.divider} />
           {isReviewing ? (
-            <Button variant="secondary">검토 종료</Button>
+            <Button variant="secondary" onClick={onEndReview}>
+              검토 종료
+            </Button>
           ) : (
             <Button
               icon={<Icon name="ai_symbol" size={16} color="inverse" />}
+              disabled={isAnalyzing || charCount < 300}
               onClick={onRequestReview}
             >
               검토하기

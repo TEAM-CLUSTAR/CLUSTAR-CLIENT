@@ -19,6 +19,7 @@ import { useMemoTagEditor } from '@pages/memo/hooks/use-memo-tag-editor';
 import { MemoType } from '@pages/memo/types/memo-type';
 
 import Callout from '@shared/components/callout/callout';
+import ConfirmModal from '@shared/components/confirm-modal/confirm-modal';
 import { downloadFile } from '@shared/utils/download-file';
 import { formatDateTime } from '@shared/utils/format-date';
 
@@ -54,8 +55,11 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
     savedMemo: initialMemo,
   });
   const {
+    reviewId,
     reviewStatus,
     requestReview,
+    endReview,
+    dismissEnded,
     gaps,
     submitAnswer,
     reflect,
@@ -70,6 +74,8 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
   const [selectedGapId, setSelectedGapId] = useState<number>();
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [hoveredGapId, setHoveredGapId] = useState<number>();
+  const [isStartModalOpen, setIsStartModalOpen] = useState(false);
+  const [isEndModalOpen, setIsEndModalOpen] = useState(false);
   const tagEditor = useMemoTagEditor({ tagList: memo.tagList, editMemo });
   const [isTagPickerOpen, setIsTagPickerOpen] = useState(false);
   const tagListRef = useRef<HTMLDivElement>(null);
@@ -95,6 +101,8 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
   const isEditLocked =
     reviewStatus === 'reviewing' || reviewStatus === 'completed';
 
+  const hasRemainingGap = gaps.some(({ status }) => status !== 'applied');
+
   const detailGapId = isDetailOpen ? selectedGapId : undefined;
 
   const handleSelectGap = (findingId?: number) => {
@@ -108,6 +116,19 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
   const handleCloseDetail = () => {
     if (detailGapId !== undefined) closePreview(detailGapId);
     setIsDetailOpen(false);
+  };
+
+  const handleChangeContent = (content: string) => {
+    if (reviewStatus === 'ended') dismissEnded();
+    editMemo({ content });
+  };
+
+  const handleEndReview = () => {
+    if (gaps.length > 0) {
+      setIsEndModalOpen(true);
+      return;
+    }
+    endReview();
   };
 
   const handleAddAttachment = () => {
@@ -204,7 +225,7 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
           >
             <EditorSection
               value={memo.content}
-              onChange={(content) => editMemo({ content })}
+              onChange={handleChangeContent}
               isReadOnly={isEditLocked}
             />
           </ReviewEditorLayer>
@@ -225,9 +246,11 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
           fileCount={memo.files.length}
           imageCount={memo.images.length}
           charCount={memo.content.length}
-          isReviewing={isEditLocked}
+          isReviewing={reviewStatus === 'completed'}
+          isAnalyzing={reviewStatus === 'reviewing'}
           onAddAttachment={handleAddAttachment}
-          onRequestReview={requestReview}
+          onRequestReview={() => setIsStartModalOpen(true)}
+          onEndReview={handleEndReview}
         />
         <input
           ref={attachmentInputRef}
@@ -238,9 +261,30 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
           onChange={handleAttachmentChange}
         />
       </div>
+      <ConfirmModal
+        open={isStartModalOpen}
+        onOpenChange={setIsStartModalOpen}
+        title="AI 검토를 시작할까요?"
+        description={
+          '검토하는 동안에는 메모 내용을 수정할 수 없고\n첨부를 추가하거나 삭제할 수 없어요.'
+        }
+        hasSecondary
+        confirmLabel="검토 시작"
+        onConfirm={requestReview}
+      />
+      <ConfirmModal
+        open={isEndModalOpen}
+        onOpenChange={setIsEndModalOpen}
+        title="검토를 종료할까요?"
+        description={`${hasRemainingGap ? '아직 채우지 않은 빈틈이 있어요.\n' : ''}종료하면 이번 검토의 대화는 다시 볼 수 없어요.\n반영한 문장은 본문에 남아요.`}
+        hasSecondary
+        confirmLabel="검토 종료"
+        onConfirm={endReview}
+      />
       {sidePanelSlot &&
         createPortal(
           <AiReviewPanel
+            key={reviewId}
             reviewStatus={reviewStatus}
             gaps={gaps}
             selectedGapId={selectedGapId}
