@@ -144,37 +144,17 @@ export const pannelList = style({
 });
 
 export const pannelItem = style({
-  position: 'relative',
-  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
 });
 
 export const mypagePannelItem = style([
   pannelItem,
   {
     height: '8rem',
-    display: 'flex',
-    alignItems: 'center',
+    justifyContent: 'center',
   },
 ]);
-
-export const tooltip = style({
-  display: 'none',
-  position: 'absolute',
-  top: '45%',
-  left: 'calc(100% + 1.4rem)',
-  marginLeft: '1.2rem',
-
-  transform: 'translateY(-50%)',
-  zIndex: zIndex.tooltip,
-  whiteSpace: 'nowrap',
-  pointerEvents: 'none',
-
-  selectors: {
-    [`${collapsedSidebar} ${pannelItem}:hover &`]: {
-      display: 'block',
-    },
-  },
-});
 
 export const footerSection = style({
   marginTop: 'auto',

@@ -44,7 +44,7 @@ const AiAnswer = ({
 
       {usedMemosCount > 0 && <UsedMemoBadge count={usedMemosCount} />}
       <div className={styles.actions}>
-        <div className={styles.actionContainer}>
+        <Tooltip text="재생성하기" position="bottom">
           <button
             className={styles.actionButton}
             type="button"
@@ -53,11 +53,8 @@ const AiAnswer = ({
           >
             <Icon name="ic_refresh" size={24} color="primary" />
           </button>
-          <div className={styles.tooltip({ align: 'center' })}>
-            <Tooltip title="재생성하기" />
-          </div>
-        </div>
-        <div className={styles.actionContainer}>
+        </Tooltip>
+        <Tooltip text="메모 저장하기" position="bottom" align="end">
           <button
             className={styles.actionButton}
             type="button"
@@ -66,10 +63,7 @@ const AiAnswer = ({
           >
             <Icon name="ic_save" size={24} color="primary" />
           </button>
-          <div className={styles.tooltip({ align: 'end' })}>
-            <Tooltip title="메모 저장하기" />
-          </div>
-        </div>
+        </Tooltip>
       </div>
     </div>
     <MarkdownViewer value={content} className={styles.content} />

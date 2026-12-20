@@ -65,14 +65,12 @@ const MemoCard = ({
               ))}
 
               {hiddenTags.length > 0 && (
-                <div className={styles.hiddenTagBadge}>
+                <Tooltip
+                  text={hiddenTags.map((tag) => tag.name).join(', ')}
+                  position="bottom"
+                >
                   <Tag size="sm" color="grey" text={`+${hiddenTags.length}`} />
-                  <div className={styles.hiddenTagTooltip}>
-                    <Tooltip
-                      title={hiddenTags.map((tag) => tag.name).join(', ')}
-                    />
-                  </div>
-                </div>
+                </Tooltip>
               )}
               <div ref={measureRef} className={styles.tagMeasure} aria-hidden>
                 <Tag size="sm" color="grey" text={`+${memo.tagList.length}`} />

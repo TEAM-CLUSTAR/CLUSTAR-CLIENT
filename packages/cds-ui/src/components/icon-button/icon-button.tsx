@@ -28,7 +28,7 @@ const IconButton = ({
   ...props
 }: IconButtonProps) => {
   return (
-    <div className={styles.container}>
+    <Tooltip text={label} position="bottom">
       <button
         type="button"
         className={styles.button({ size, variant })}
@@ -38,10 +38,7 @@ const IconButton = ({
       >
         <Icon name={icon} size={ICON_SIZE[size]} style={{ color: 'inherit' }} />
       </button>
-      <div className={styles.tooltip} aria-hidden>
-        <Tooltip title={label} />
-      </div>
-    </div>
+    </Tooltip>
   );
 };
 
