@@ -87,7 +87,7 @@ const AiReviewPanel = ({
   return (
     <aside className={styles.container}>
       <header className={styles.header}>
-        <Icon name="ic_ai_symbol" size={20} color="primary" />
+        <Icon name="ai_symbol" size={20} color="primary" />
         <h2 className={styles.title}>채팅</h2>
         {!isReviewing && remainingGaps.length > 0 && (
           <span className={styles.remainingCount}>{remainingGaps.length}</span>

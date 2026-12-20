@@ -7,7 +7,7 @@ import * as styles from './inline-banner.css';
 const BANNER_ICON = {
   info: { name: 'ic_info', color: 'brand' },
   success: { name: 'ic_success', color: 'brand' },
-  warning: { name: 'ic_warning', color: 'warning' },
+  warning: { name: 'warning', color: 'warning' },
   error: { name: 'ic_error', color: 'danger' },
 } as const;
 

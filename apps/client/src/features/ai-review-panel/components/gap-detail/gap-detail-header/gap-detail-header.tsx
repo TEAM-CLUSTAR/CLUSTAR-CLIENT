@@ -33,12 +33,12 @@ const GapDetailHeader = ({
           className={styles.backButton}
           onClick={onBackToList}
         >
-          <Icon name="ic_arrow_left" size={16} color="secondary" />
+          <Icon name="arrow_left" size={16} color="secondary" />
           목록
         </button>
         <div className={styles.pager}>
           <IconButton
-            icon="ic_chevron_left"
+            icon="chevron_left"
             label="이전 빈틈"
             disabled={currentPage <= 1}
             onClick={() => onPageChange(currentPage - 1)}

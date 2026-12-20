@@ -38,13 +38,13 @@ const ReflectBar = ({
   return (
     <div className={styles.container}>
       <Icon
-        name={isApplied ? 'ic_success' : 'ic_ai_symbol'}
+        name={isApplied ? 'ic_success' : 'ai_symbol'}
         size={16}
         color={isApplied ? 'brand' : 'primary'}
       />
       <p className={styles.message}>{message}</p>
       {isApplied && (
-        <IconButton icon="ic_undo" label="되돌리기" onClick={onUndoReflect} />
+        <IconButton icon="undo" label="되돌리기" onClick={onUndoReflect} />
       )}
       <div className={styles.actions}>
         {(status === 'reviewing' || status === 'refining') && (
