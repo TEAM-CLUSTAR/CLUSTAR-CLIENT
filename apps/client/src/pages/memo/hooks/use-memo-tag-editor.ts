@@ -15,35 +15,32 @@ interface UseMemoTagEditorParams {
   editMemo: (changes: Partial<MemoType>) => void;
 }
 
-const resolveTagPath = (name: string): string[] =>
-  name
-    .split('/')
-    .map((segment) => segment.trim())
-    .filter((segment) => segment !== '');
+const splitTagPath = (input: string) =>
+  input.split('/').map((segment) => segment.trim());
 
 const toPathKey = (path: string[]) => path.join('/').toLowerCase();
 
 const MAX_TAG_DEPTH = 3;
 const MAX_TAG_NAME_LENGTH = 20;
 
-const getTagPathError = (input: string) => {
-  if (input.trim() === '') {
-    return undefined;
-  }
+const TAG_PATH_RULES = [
+  {
+    isInvalid: (path: string[]) => path.length > MAX_TAG_DEPTH,
+    message: `태그는 ${MAX_TAG_DEPTH}단계까지 만들 수 있어요`,
+  },
+  {
+    isInvalid: (path: string[]) => path.some((name) => name === ''),
+    message: '‘/’ 앞뒤에 태그 이름을 써 주세요',
+  },
+  {
+    isInvalid: (path: string[]) =>
+      path.some((name) => name.length > MAX_TAG_NAME_LENGTH),
+    message: `태그는 ${MAX_TAG_NAME_LENGTH}자까지 쓸 수 있어요`,
+  },
+];
 
-  const segments = input.split('/').map((segment) => segment.trim());
-  if (segments.length > MAX_TAG_DEPTH) {
-    return `태그는 ${MAX_TAG_DEPTH}단계까지 만들 수 있어요`;
-  }
-  if (segments.some((segment) => segment === '')) {
-    return '‘/’ 앞뒤에 태그 이름을 써 주세요';
-  }
-  if (segments.some((segment) => segment.length > MAX_TAG_NAME_LENGTH)) {
-    return `태그는 ${MAX_TAG_NAME_LENGTH}자까지 쓸 수 있어요`;
-  }
-
-  return undefined;
-};
+const getTagPathError = (path: string[]) =>
+  TAG_PATH_RULES.find((rule) => rule.isInvalid(path))?.message;
 
 const findTagByName = (
   tags: TagNode[],
@@ -109,9 +106,9 @@ const toMemoTag = (tag: TagNode, ancestors: TagNode[]): MemoTag => ({
   parentTags: ancestors.map(({ tagId, name }) => ({ tagId, name })),
 });
 
-const getSearchKeyword = (input: string) => {
-  const path = resolveTagPath(input);
-  return path.length === 0 ? '' : path[path.length - 1].toLowerCase();
+const getSearchKeyword = (path: string[]) => {
+  const names = path.filter((name) => name !== '');
+  return names.length === 0 ? '' : names[names.length - 1].toLowerCase();
 };
 
 const filterTagTree = (
@@ -151,18 +148,19 @@ export const useMemoTagEditor = ({
 
   const { mutateAsync: createTag } = useMutation(usePostTag());
 
-  const visibleTagTree = filterTagTree(
-    tagTree,
-    getSearchKeyword(tagInputValue),
-  );
+  const isTagInputEmpty = tagInputValue.trim() === '';
+  const tagInputPath = splitTagPath(tagInputValue);
+
+  const visibleTagTree = filterTagTree(tagTree, getSearchKeyword(tagInputPath));
   const selectedTagIds: ReadonlySet<number> = new Set(
     tagList.map(({ tagId }) => tagId),
   );
   const selectedTags = tagList.map(toSelectedTag);
-  const tagInputError = getTagPathError(tagInputValue);
-  const tagInputPath = resolveTagPath(tagInputValue);
+  const tagInputError = isTagInputEmpty
+    ? undefined
+    : getTagPathError(tagInputPath);
   const canCreateTag =
-    tagInputPath.length > 0 &&
+    !isTagInputEmpty &&
     !tagInputError &&
     !findTagByPath(flatTags, tagInputPath);
 
@@ -240,7 +238,7 @@ export const useMemoTagEditor = ({
 
   const handleCreateTag = () => {
     const path = tagInputPath;
-    if (path.length === 0 || tagInputError) {
+    if (isTagInputEmpty || tagInputError) {
       return;
     }
 
