@@ -16,7 +16,6 @@ const EditorSection = ({ value, onChange }: EditorSectionProps) => {
           className={styles.input}
         />
       </MarkdownEditor>
-      {/* @TODO: File 컴포넌트 리디자인 반영 */}
     </div>
   );
 };

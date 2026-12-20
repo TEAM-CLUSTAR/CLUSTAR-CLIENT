@@ -1,15 +1,21 @@
-import { useRef, useState } from 'react';
+import { ChangeEvent, useRef, useState } from 'react';
 
 import { Icon } from '@cds/icon';
-import { Popover } from '@cds/ui';
+import { Popover, toast } from '@cds/ui';
 
+import {
+  ATTACHMENT_ACCEPT,
+  useAttachmentUpload,
+} from '@pages/memo/hooks/use-attachment-upload';
 import { useMemoAutoSave } from '@pages/memo/hooks/use-memo-auto-save';
 import { useMemoTagEditor } from '@pages/memo/hooks/use-memo-tag-editor';
 import { MemoType } from '@pages/memo/types/memo-type';
 
 import Callout from '@shared/components/callout/callout';
+import { downloadFile } from '@shared/utils/download-file';
 import { formatDateTime } from '@shared/utils/format-date';
 
+import AttachmentSection from '../attachment-section/attachment-section';
 import EditorSection from '../editor-section/editor-section';
 import FooterSection from '../footer-section/footer-section';
 import HeaderSection, { SaveStatus } from '../header-section/header-section';
@@ -23,11 +29,20 @@ interface MemoDetailProps {
 }
 
 const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
-  const { memo, savedMemoId, isSaving, saveError, editMemo, retrySave } =
-    useMemoAutoSave({
-      memoId: initialMemo.memoId,
-      savedMemo: initialMemo,
-    });
+  const {
+    memo,
+    savedMemoId,
+    isSaving,
+    saveError,
+    editMemo,
+    appendAttachments,
+    removeImage,
+    removeFile,
+    retrySave,
+  } = useMemoAutoSave({
+    memoId: initialMemo.memoId,
+    savedMemo: initialMemo,
+  });
   const tagEditor = useMemoTagEditor({ tagList: memo.tagList, editMemo });
   const [isTagPickerOpen, setIsTagPickerOpen] = useState(false);
   const tagListRef = useRef<HTMLDivElement>(null);
@@ -41,8 +56,34 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
   };
   const saveStatus = getSaveStatus();
 
+  const { pendingAttachments, addFiles, retryUpload, removePending } =
+    useAttachmentUpload({
+      memoId: initialMemo.memoId,
+      images: memo.images,
+      files: memo.files,
+      onUploaded: appendAttachments,
+    });
+  const attachmentInputRef = useRef<HTMLInputElement>(null);
+
   const handleAddAttachment = () => {
-    // @TODO: 첨부 추가 연결
+    attachmentInputRef.current?.click();
+  };
+
+  const handleAttachmentChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = Array.from(event.target.files ?? []);
+    event.target.value = '';
+
+    if (selectedFiles.length > 0) {
+      addFiles(selectedFiles);
+    }
+  };
+
+  const handleDownload = async (url: string, fileName: string) => {
+    try {
+      await downloadFile(url, fileName);
+    } catch {
+      toast.error('파일을 내려받지 못했어요');
+    }
   };
 
   return (
@@ -109,6 +150,16 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
             value={memo.content}
             onChange={(content) => editMemo({ content })}
           />
+          <AttachmentSection
+            files={memo.files}
+            images={memo.images}
+            pendingAttachments={pendingAttachments}
+            onDownload={handleDownload}
+            onRemoveFile={removeFile}
+            onRemoveImage={removeImage}
+            onRetryUpload={retryUpload}
+            onCancelUpload={removePending}
+          />
         </article>
       </div>
       <div className={styles.footer}>
@@ -118,6 +169,14 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
           charCount={memo.content.length}
           isReviewing={false}
           onAddAttachment={handleAddAttachment}
+        />
+        <input
+          ref={attachmentInputRef}
+          className={styles.hiddenInput}
+          type="file"
+          accept={ATTACHMENT_ACCEPT}
+          multiple
+          onChange={handleAttachmentChange}
         />
       </div>
     </div>

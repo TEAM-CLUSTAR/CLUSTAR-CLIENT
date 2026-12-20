@@ -131,8 +131,20 @@ export const uploadToS3 = async (
   presignedUrl: string,
   contentType: string,
   file: File,
+  options?: {
+    onProgress?: (progress: number) => void;
+    signal?: AbortSignal;
+  },
 ) => {
   await axios.put(presignedUrl, file, {
     headers: { 'Content-Type': contentType },
+    signal: options?.signal,
+    onUploadProgress: ({ loaded, total }) => {
+      if (!total) {
+        return;
+      }
+
+      options?.onProgress?.(Math.round((loaded / total) * 100));
+    },
   });
 };
