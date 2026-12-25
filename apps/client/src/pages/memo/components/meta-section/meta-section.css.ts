@@ -11,7 +11,7 @@ export const container = style({
 });
 
 export const title = style({
-  ...typography.title_lg,
+  ...typography.title_xl,
   width: '100%',
   padding: 0,
   outline: 'none',
