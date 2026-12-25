@@ -7,6 +7,7 @@ export const container = style({
   flexDirection: 'column',
   padding: `${spacing[20]} 0`,
   gap: spacing[16],
+  borderBottom: `1px solid ${color.border.subtle}`,
 });
 
 export const title = style({

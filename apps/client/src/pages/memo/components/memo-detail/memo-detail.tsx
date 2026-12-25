@@ -211,7 +211,6 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
             />
           </Popover>
         </article>
-        <hr className={styles.divider} />
         <article className={styles.metaEditorContainer}>
           <ReviewEditorLayer
             content={memo.content}

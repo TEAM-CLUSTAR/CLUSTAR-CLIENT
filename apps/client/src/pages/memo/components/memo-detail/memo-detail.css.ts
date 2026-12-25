@@ -28,11 +28,6 @@ export const metaEditorContainer = style({
   padding: `${spacing[0]} ${spacing[24]}`,
 });
 
-export const divider = style({
-  width: '100%',
-  margin: 0,
-  borderColor: color.border.subtle,
-});
 export const tagPickerPopover = style({
   width: popoverVars.anchorEndWidth,
 });
