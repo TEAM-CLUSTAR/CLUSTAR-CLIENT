@@ -57,7 +57,10 @@ export const crumbButton = style({
 });
 
 export const currentCrumb = style({
+  maxWidth: '24rem',
+  overflow: 'hidden',
   color: color.text.primary,
+  textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
 });
 
