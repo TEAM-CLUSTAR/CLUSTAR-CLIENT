@@ -32,20 +32,25 @@ export const metaContainer = style({
 });
 
 export const meta = style({
-  ...typography.label_md,
   display: 'flex',
   alignItems: 'flex-start',
   lineHeight: '2.4rem',
   gap: spacing[16],
-  color: color.text.secondary,
 });
 
 export const labelContainer = style({
+  ...typography.label_md,
+  color: color.text.secondary,
   display: 'flex',
   alignItems: 'center',
   flexShrink: 0,
   gap: spacing[4],
   width: '12rem',
+});
+
+export const valueText = style({
+  ...typography.body_md,
+  color: color.text.primary,
 });
 
 export const tagList = style({

@@ -51,7 +51,7 @@ const MetaSection = ({
             <Icon name="clock" size={16} color="secondary" />
             <span>생성일</span>
           </div>
-          <time>{createAt}</time>
+          <time className={styles.valueText}>{createAt}</time>
         </div>
         <div ref={tagFieldRef} className={styles.meta}>
           <button
