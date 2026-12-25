@@ -26,6 +26,7 @@ const FooterSection = ({
   onRequestReview,
   onEndReview,
 }: FooterSectionProps) => {
+  const isDisabled = isUploading || charCount < 300;
   return (
     <footer className={styles.container}>
       <div className={styles.bar}>
@@ -65,8 +66,14 @@ const FooterSection = ({
               disabled={charCount >= 300}
             >
               <Button
-                icon={<Icon name="ai_symbol" size={16} color="inverse" />}
-                disabled={isUploading || charCount < 300}
+                icon={
+                  <Icon
+                    name="ai_symbol"
+                    size={16}
+                    color={isDisabled ? 'disabled' : 'inverse'}
+                  />
+                }
+                disabled={isDisabled}
                 onClick={onRequestReview}
               >
                 검토하기
