@@ -36,10 +36,10 @@ const MetaSection = ({
 
   return (
     <header className={styles.container}>
-      <input
+      <textarea
         className={styles.title}
         value={title}
-        maxLength={36}
+        maxLength={100}
         readOnly={isReadOnly}
         placeholder="제목을 입력해주세요."
         aria-label="메모 제목"

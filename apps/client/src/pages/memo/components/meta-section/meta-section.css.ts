@@ -14,6 +14,8 @@ export const title = style({
   width: '100%',
   padding: 0,
   outline: 'none',
+  resize: 'none',
+  fieldSizing: 'content',
   backgroundColor: 'transparent',
   color: color.text.primary,
 
