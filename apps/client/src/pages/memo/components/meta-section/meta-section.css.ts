@@ -6,7 +6,7 @@ export const container = style({
   display: 'flex',
   flexDirection: 'column',
   padding: `${spacing[20]} 0`,
-  gap: spacing[16],
+  gap: spacing[24],
   borderBottom: `1px solid ${color.border.subtle}`,
 });
 
