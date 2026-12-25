@@ -6,14 +6,17 @@ export const container = style({
   display: 'flex',
   flexDirection: 'column',
   padding: `${spacing[20]} 0`,
-  gap: spacing[16],
+  gap: spacing[24],
+  borderBottom: `1px solid ${color.border.subtle}`,
 });
 
 export const title = style({
-  ...typography.title_lg,
+  ...typography.title_xl,
   width: '100%',
   padding: 0,
   outline: 'none',
+  resize: 'none',
+  fieldSizing: 'content',
   backgroundColor: 'transparent',
   color: color.text.primary,
 
@@ -29,20 +32,25 @@ export const metaContainer = style({
 });
 
 export const meta = style({
-  ...typography.label_md,
   display: 'flex',
   alignItems: 'flex-start',
   lineHeight: '2.4rem',
   gap: spacing[16],
-  color: color.text.secondary,
 });
 
 export const labelContainer = style({
+  ...typography.label_md,
+  color: color.text.secondary,
   display: 'flex',
   alignItems: 'center',
   flexShrink: 0,
   gap: spacing[4],
   width: '12rem',
+});
+
+export const valueText = style({
+  ...typography.body_md,
+  color: color.text.primary,
 });
 
 export const tagList = style({

@@ -18,23 +18,9 @@ export const layoutContainer = style({
   display: 'flex',
   flex: 1,
   flexDirection: 'column',
-  alignItems: 'center',
-  width: '100%',
-});
-
-export const metaEditorContainer = style({
   width: '100%',
   maxWidth: '72rem',
-  padding: `${spacing[0]} ${spacing[24]}`,
-});
-
-export const divider = style({
-  width: '100%',
-  margin: 0,
-  borderColor: color.border.subtle,
-});
-export const tagPickerPopover = style({
-  width: popoverVars.anchorEndWidth,
+  margin: '0 auto',
 });
 
 export const footer = style({
@@ -42,7 +28,10 @@ export const footer = style({
   bottom: 0,
   alignSelf: 'center',
   width: '100%',
-  maxWidth: '72rem',
+});
+
+export const tagPickerPopover = style({
+  width: popoverVars.anchorEndWidth,
 });
 
 export const saveErrorNotice = style({

@@ -36,10 +36,10 @@ const MetaSection = ({
 
   return (
     <header className={styles.container}>
-      <input
+      <textarea
         className={styles.title}
         value={title}
-        maxLength={36}
+        maxLength={100}
         readOnly={isReadOnly}
         placeholder="제목을 입력해주세요."
         aria-label="메모 제목"
@@ -51,7 +51,7 @@ const MetaSection = ({
             <Icon name="clock" size={16} color="secondary" />
             <span>생성일</span>
           </div>
-          <time>{createAt}</time>
+          <time className={styles.valueText}>{createAt}</time>
         </div>
         <div ref={tagFieldRef} className={styles.meta}>
           <button

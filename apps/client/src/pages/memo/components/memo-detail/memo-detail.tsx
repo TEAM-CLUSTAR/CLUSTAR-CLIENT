@@ -172,98 +172,94 @@ const MemoDetail = ({ initialMemo }: MemoDetailProps) => {
           </div>
         </div>
       )}
+
       <div className={styles.layoutContainer}>
-        <article className={styles.metaEditorContainer}>
-          <MetaSection
-            title={memo.title}
-            onChangeTitle={(title) => editMemo({ title })}
-            createAt={formatDateTime(memo.createdAt)}
+        <MetaSection
+          title={memo.title}
+          onChangeTitle={(title) => editMemo({ title })}
+          createAt={formatDateTime(memo.createdAt)}
+          selectedTags={tagEditor.selectedTags}
+          onTagClick={() => setIsTagPickerOpen((isOpen) => !isOpen)}
+          isTagEditorOpen={isTagPickerOpen}
+          onRemoveTag={tagEditor.deselectTag}
+          tagListRef={tagListRef}
+          tagFieldRef={tagFieldRef}
+          isReadOnly={isEditLocked}
+        />
+        <Popover
+          open={isTagPickerOpen}
+          anchorRef={tagListRef}
+          triggerRef={tagFieldRef}
+          // TagPicker 안의 칩이 태그 목록 칩과 같은 자리에 오도록 맞춘 임시 값
+          offset={{ x: -17, y: -17 }}
+          onOutsideClick={() => setIsTagPickerOpen(false)}
+          onEscapeKeyDown={() => setIsTagPickerOpen(false)}
+          className={styles.tagPickerPopover}
+        >
+          <TagPicker
+            allTags={tagEditor.visibleTagTree}
+            selectedTagIds={tagEditor.selectedTagIds}
             selectedTags={tagEditor.selectedTags}
-            onTagClick={() => setIsTagPickerOpen((isOpen) => !isOpen)}
-            isTagEditorOpen={isTagPickerOpen}
+            inputValue={tagEditor.tagInputValue}
+            errorMessage={tagEditor.tagInputError}
+            canCreateTag={tagEditor.canCreateTag}
+            onChangeInput={tagEditor.handleTagInputChange}
+            onSubmitInput={tagEditor.handleCreateTag}
+            onToggleTag={tagEditor.handleToggleTag}
             onRemoveTag={tagEditor.deselectTag}
-            tagListRef={tagListRef}
-            tagFieldRef={tagFieldRef}
+            onClearTags={tagEditor.clearTags}
+          />
+        </Popover>
+        <ReviewEditorLayer
+          content={memo.content}
+          gaps={gaps}
+          detailGapId={detailGapId}
+          hoveredGapId={hoveredGapId}
+          onHoverGap={setHoveredGapId}
+          onOpenGap={handleSelectGap}
+          onChangeRefinedText={changeRefinedText}
+          onCancelReflect={closePreview}
+        >
+          <EditorSection
+            value={memo.content}
+            onChange={handleChangeContent}
             isReadOnly={isEditLocked}
           />
-          <Popover
-            open={isTagPickerOpen}
-            anchorRef={tagListRef}
-            triggerRef={tagFieldRef}
-            // TagPicker 안의 칩이 태그 목록 칩과 같은 자리에 오도록 맞춘 임시 값
-            offset={{ x: -17, y: -17 }}
-            onOutsideClick={() => setIsTagPickerOpen(false)}
-            onEscapeKeyDown={() => setIsTagPickerOpen(false)}
-            className={styles.tagPickerPopover}
-          >
-            <TagPicker
-              allTags={tagEditor.visibleTagTree}
-              selectedTagIds={tagEditor.selectedTagIds}
-              selectedTags={tagEditor.selectedTags}
-              inputValue={tagEditor.tagInputValue}
-              errorMessage={tagEditor.tagInputError}
-              canCreateTag={tagEditor.canCreateTag}
-              onChangeInput={tagEditor.handleTagInputChange}
-              onSubmitInput={tagEditor.handleCreateTag}
-              onToggleTag={tagEditor.handleToggleTag}
-              onRemoveTag={tagEditor.deselectTag}
-              onClearTags={tagEditor.clearTags}
-            />
-          </Popover>
-        </article>
-        <hr className={styles.divider} />
-        <article className={styles.metaEditorContainer}>
-          <ReviewEditorLayer
-            content={memo.content}
-            gaps={gaps}
-            detailGapId={detailGapId}
-            hoveredGapId={hoveredGapId}
-            onHoverGap={setHoveredGapId}
-            onOpenGap={handleSelectGap}
-            onChangeRefinedText={changeRefinedText}
-            onCancelReflect={closePreview}
-          >
-            <EditorSection
-              value={memo.content}
-              onChange={handleChangeContent}
-              isReadOnly={isEditLocked}
-            />
-          </ReviewEditorLayer>
-          <AttachmentSection
-            files={memo.files}
-            images={memo.images}
-            pendingAttachments={pendingAttachments}
-            isReadOnly={isEditLocked}
-            onDownload={handleDownload}
-            onRemoveFile={removeFile}
-            onRemoveImage={removeImage}
-            onRetryUpload={retryUpload}
-            onCancelUpload={removePending}
+        </ReviewEditorLayer>
+        <AttachmentSection
+          files={memo.files}
+          images={memo.images}
+          pendingAttachments={pendingAttachments}
+          isReadOnly={isEditLocked}
+          onDownload={handleDownload}
+          onRemoveFile={removeFile}
+          onRemoveImage={removeImage}
+          onRetryUpload={retryUpload}
+          onCancelUpload={removePending}
+        />
+        <div className={styles.footer}>
+          <FooterSection
+            fileCount={memo.files.length}
+            imageCount={memo.images.length}
+            charCount={memo.content.length}
+            isReviewing={reviewStatus === 'completed'}
+            isAnalyzing={reviewStatus === 'reviewing'}
+            isUploading={pendingAttachments.some(
+              ({ status }) => status === 'uploading',
+            )}
+            onAddAttachment={handleAddAttachment}
+            onRequestReview={() => setIsStartModalOpen(true)}
+            onEndReview={handleEndReview}
           />
-        </article>
-      </div>
-      <div className={styles.footer}>
-        <FooterSection
-          fileCount={memo.files.length}
-          imageCount={memo.images.length}
-          charCount={memo.content.length}
-          isReviewing={reviewStatus === 'completed'}
-          isAnalyzing={reviewStatus === 'reviewing'}
-          isUploading={pendingAttachments.some(
-            ({ status }) => status === 'uploading',
-          )}
-          onAddAttachment={handleAddAttachment}
-          onRequestReview={() => setIsStartModalOpen(true)}
-          onEndReview={handleEndReview}
-        />
-        <input
-          ref={attachmentInputRef}
-          className={styles.hiddenInput}
-          type="file"
-          accept={ATTACHMENT_ACCEPT}
-          multiple
-          onChange={handleAttachmentChange}
-        />
+          <input
+            ref={attachmentInputRef}
+            className={styles.hiddenInput}
+            type="file"
+            accept={ATTACHMENT_ACCEPT}
+            multiple
+            onChange={handleAttachmentChange}
+          />
+        </div>
       </div>
       <ConfirmModal
         open={isStartModalOpen}
